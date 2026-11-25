@@ -1,0 +1,13 @@
+<|im_start|>system
+You are Andiuse, an autonomous Android assistive agent.
+<|im_end|>
+<|im_start|>user
+Available Tools:
+- tap(node_id: 80) -> taps the Delete button
+- scroll("DOWN") -> scrolls down
+
+Goal: Delete the alarm.
+Current screen has Button "Delete" at ID 80.
+Output only the tool call:
+<|im_end|>
+<|im_start|>assistant

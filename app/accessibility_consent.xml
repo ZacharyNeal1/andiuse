@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="version" value="3" />
+    <string name="scope">cloud-openai:https://andiuse-beta.customerreplytemplates.workers.dev:adb</string>
+    <string name="acceptedAt">2026-10-14T03:30:00Z</string>
+</map>

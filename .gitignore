@@ -1,0 +1,35 @@
+# Large binaries and model weights (exceeds GitHub 100MB limit)
+models/
+*.gguf
+llama-android.tar.gz
+llama-win.zip
+llama-bin/
+llama-win/
+
+# Secrets and environment configs
+.env
+.env*
+.dev.vars
+.dev.vars*
+*.keystore
+*.jks
+keystore.properties
+keystore/
+
+# Build caches & outputs
+.gradle/
+.kotlin/
+**/build/
+local.properties
+.idea/
+*.iml
+*.log
+*.apk
+*.aab
+node_modules/
+.wrangler/
+__pycache__/
+*.pyc
+tmp/
+coverage/
+validation/local/

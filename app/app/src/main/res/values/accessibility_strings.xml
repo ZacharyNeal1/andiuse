@@ -1,0 +1,4 @@
+<resources>
+    <string name="accessibility_service_name">Andiuse Autonomous Agent</string>
+    <string name="accessibility_service_description">Enables Andiuse to observe screen controls, take screenshots, and perform actions (taps, swipes, text entry, navigation) on your phone to complete tasks you request. Hardware volume buttons act as an instant emergency stop.</string>
+</resources>

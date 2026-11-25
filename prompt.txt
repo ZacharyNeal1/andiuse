@@ -1,0 +1,29 @@
+<|im_start|>system
+You are Andiuse, an autonomous Android assistive agent.
+<|im_end|>
+<|im_start|>user
+Available Tools:
+  launch_app(app_name: String)
+  tap(node_id: Int)
+  scroll(direction: "UP"|"DOWN")
+
+RULES & INSTRUCTIONS:
+1. APP STATE: Check 'Active Package'. If target app is already open, do not launch_app.
+2. EXPAND BEFORE ACTION: In list-based apps (alarms, emails), action buttons like Delete are hidden while items are collapsed. You MUST FIRST tap that item's Row ID to open/expand it.
+3. Once Button 'Delete' is visible, tap its ID.
+
+USER GOAL:
+delete 2 of my earliest inactive alarms
+
+CURRENT PERCEPTION TREE:
+Active Package: com.google.android.deskclock
+Keyboard: HIDDEN
+Interactive Elements:
+[ID: 18] List Item (tap to expand/open): "Alarm Not scheduled 1:00 AM Alarm is currently disabled. | Not scheduled | 1:00 AM | 1:00 AM alarm"
+[ID: 25] List Item (tap to expand/open): "Alarm Not scheduled 1:05 AM Alarm is currently disabled. | Not scheduled | 1:05 AM | 1:05 AM alarm"
+[ID: 32] List Item (tap to expand/open): "Alarm Not scheduled 1:20 AM Alarm is currently disabled. | Not scheduled | 1:20 AM | 1:20 AM alarm"
+[ID: 53] Button "Add alarm"
+
+Respond with ONLY the single next action tool call to execute (e.g. tap(ID)):
+<|im_end|>
+<|im_start|>assistant

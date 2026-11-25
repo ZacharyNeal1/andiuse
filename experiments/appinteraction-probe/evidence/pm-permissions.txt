@@ -1,0 +1,5 @@
++ permission:android.permission.READ_APP_INTERACTION
++ permission:android.permission.MANAGE_COMPUTER_CONTROL_CONSENT
++ permission:android.permission.EXECUTE_APP_FUNCTIONS_SYSTEM
++ permission:android.permission.ACCESS_COMPUTER_CONTROL
++ permission:android.permission.EXECUTE_APP_FUNCTIONS

@@ -1,0 +1,10 @@
+10-27 23:32:51.918  7054  7054 I AIProbe : === AIProbe start ===
+10-27 23:32:51.919  7054  7054 I AIProbe : SDK_INT=37 RELEASE=17 FINGERPRINT=google/sdk_gphone16k_x86_64/emu64xa16k:17/CP41.260831.007/16416850:userdebug/dev-keys
+10-27 23:32:51.919  7054  7054 I AIProbe : package=com.example.appinteractionprobe uid=10230
+10-27 23:32:51.922  7054  7054 I AIProbe : getSystemService("app_interaction") = null
+10-27 23:32:51.923  7054  7054 I AIProbe : getSystemService(AppInteractionManager.class) = null
+10-27 23:32:51.924  7054  7054 I AIProbe : ServiceManager.getService("app_interaction") = null
+10-27 23:32:51.924  7054  7054 I AIProbe : getSystemServiceName(AppInteractionManager.class) = null
+10-27 23:32:51.927  7054  7054 E AIProbe : getDeviceAssistancePackageNames threw java.lang.SecurityException: Caller does not have permission to get device assistance package names.
+10-27 23:32:51.928  7054  7054 E AIProbe : RESULT: AppInteractionManager unavailable -> cannot createSession
+10-27 23:32:51.929  7054  7054 I AIProbe : === AIProbe end ===

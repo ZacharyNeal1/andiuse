@@ -1,0 +1,829 @@
+{
+  "taskId": "2cf0acd1-18d6-4560-8179-e7d4e8f64187",
+  "userPrompt": "delete 2 of my earliest inactive alarms",
+  "startedAtIso": "2026-10-26T00:41:27.826-0700",
+  "endedAtIso": "2026-10-26T00:41:59.426-0700",
+  "durationMs": 31600,
+  "finalStatus": "COMPLETE",
+  "resultMessage": "Two earliest inactive alarms have been deleted.",
+  "totalSteps": 12,
+  "timingsSummary": {
+    "totalDurationMs": 31600,
+    "totalPerceptionMs": 447,
+    "totalLlmMs": 25389,
+    "totalActionMs": 5604,
+    "totalStabilizeMs": 2,
+    "perceptionPct": "1.4%",
+    "llmPct": "80.3%",
+    "actionPct": "17.7%",
+    "stabilizePct": "0.0%"
+  },
+  "turns": [
+    {
+      "step": 1,
+      "timestamp": 1793000491783,
+      "timings": {
+        "settleMs": 0,
+        "perceptionMs": 100,
+        "llmMs": 3197,
+        "actionMs": 579,
+        "turnTotalMs": 3876
+      },
+      "checkpoints": [
+        {
+          "id": 1,
+          "goal": "Open Clock app and view Alarms tab",
+          "status": "IN_PROGRESS"
+        },
+        {
+          "id": 2,
+          "goal": "Identify inactive alarms sorted by time (earliest)",
+          "status": "PENDING"
+        },
+        {
+          "id": 3,
+          "goal": "Delete 2 earliest inactive alarms",
+          "status": "PENDING"
+        }
+      ],
+      "scratchpad": "Task initialized. Launching Clock app to manage alarms.",
+      "perceptionTree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n",
+      "screenshotBase64": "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",
+      "decision": {
+        "checkpoints": [
+          {
+            "id": 1,
+            "goal": "Open Clock app and view Alarms tab",
+            "status": "IN_PROGRESS"
+          },
+          {
+            "id": 2,
+            "goal": "Identify inactive alarms sorted by time (earliest)",
+            "status": "PENDING"
+          },
+          {
+            "id": 3,
+            "goal": "Delete 2 earliest inactive alarms",
+            "status": "PENDING"
+          }
+        ],
+        "scratchpad": "Task initialized. Launching Clock app to manage alarms.",
+        "task_status": "IN_PROGRESS",
+        "status_reason": "Launching Clock app.",
+        "request_screenshot": true,
+        "action_chain": [
+          {
+            "pre_condition": "NONE",
+            "action_type": "LAUNCH_APP",
+            "target_id": null,
+            "x_norm": null,
+            "y_norm": null,
+            "text": null,
+            "submit_enter": false,
+            "scroll_direction": null,
+            "app_query": "Clock",
+            "system_panel": null
+          }
+        ]
+      }
+    },
+    {
+      "step": 2,
+      "timestamp": 1793000492195,
+      "timings": {
+        "settleMs": 0,
+        "perceptionMs": 11,
+        "llmMs": 0,
+        "actionMs": 399,
+        "turnTotalMs": 410
+      },
+      "checkpoints": [
+        {
+          "id": 1,
+          "goal": "Open Clock app and view Alarms tab",
+          "status": "IN_PROGRESS"
+        },
+        {
+          "id": 2,
+          "goal": "Identify inactive alarms sorted by time (earliest)",
+          "status": "PENDING"
+        },
+        {
+          "id": 3,
+          "goal": "Delete 2 earliest inactive alarms",
+          "status": "PENDING"
+        }
+      ],
+      "scratchpad": "Reflex executed: App launch in transit; waiting for window surface to settle",
+      "perceptionTree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 22] Row (clickable): \"Alarm Not scheduled 12:30 AM Alarm is currently disabled. | Not scheduled | 12:30\u200aAM\" [child_actions: ID: 27 (12:30\u200aAM)]\n[ID: 28] Row (clickable): \"Alarm Not scheduled 12:30 AM Alarm is currently disabled. | Not scheduled | 12:30\u200aAM\" [child_actions: ID: 33 (12:30\u200aAM)]\n[ID: 34] Row (clickable): \"Alarm Not scheduled 12:45 AM Alarm is currently disabled. | Not scheduled | 12:45\u200aAM\" [child_actions: ID: 39 (12:45\u200aAM)]\n[ID: 40] Row (clickable): \"Alarm Not scheduled 1:00 AM Alarm is currently disabled. | Not scheduled | 1:00\u200aAM\" [child_actions: ID: 45 (1:00\u200aAM)]\n[ID: 46] Row (clickable): \"Alarm Not scheduled 1:00 AM Alarm is currently disabled. | Not scheduled | 1:00\u200aAM\" [child_actions: ID: 51 (1:00\u200aAM)]\n[ID: 62] Row (clickable): \"World Clock\"\n[ID: 69] Row (clickable): \"Timers\"\n[ID: 21] GridView | scrollable=true | res_id=\"alarm_recycler_view\" | bounds=[455,297,1415,1938]\n",
+      "decision": {
+        "checkpoints": [
+          {
+            "id": 1,
+            "goal": "Open Clock app and view Alarms tab",
+            "status": "IN_PROGRESS"
+          },
+          {
+            "id": 2,
+            "goal": "Identify inactive alarms sorted by time (earliest)",
+            "status": "PENDING"
+          },
+          {
+            "id": 3,
+            "goal": "Delete 2 earliest inactive alarms",
+            "status": "PENDING"
+          }
+        ],
+        "scratchpad": "Reflex executed: App launch in transit; waiting for window surface to settle",
+        "task_status": "IN_PROGRESS",
+        "status_reason": "App launch in transit; waiting for window surface to settle",
+        "request_screenshot": false,
+        "action_chain": [
+          {
+            "pre_condition": "NONE",
+            "action_type": "WAIT",
+            "target_id": 300,
+            "x_norm": null,
+            "y_norm": null,
+            "text": null,
+            "submit_enter": false,
+            "scroll_direction": null,
+            "app_query": null,
+            "system_panel": null
+          }
+        ]
+      }
+    },
+    {
+      "step": 3,
+      "timestamp": 1793000494283,
+      "timings": {
+        "settleMs": 0,
+        "perceptionMs": 22,
+        "llmMs": 1542,
+        "actionMs": 515,
+        "turnTotalMs": 2079
+      },
+      "checkpoints": [
+        {
+          "id": 1,
+          "goal": "Open Clock app and view Alarms tab",
+          "status": "DONE"
+        },
+        {
+          "id": 2,
+          "goal": "Identify inactive alarms sorted by time (earliest)",
+          "status": "IN_PROGRESS"
+        },
+        {
+          "id": 3,
+          "goal": "Delete 2 earliest inactive alarms",
+          "status": "PENDING"
+        }
+      ],
+      "scratchpad": "Clock app is open and we see multiple inactive alarms. The earliest inactive alarms are at 12:30 AM (ID: 24 and ID: 31). Tapping the first one to inspect and delete it.",
+      "perceptionTree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 24] Row (clickable): \"Alarm Not scheduled 12:30 AM Alarm is currently disabled. | Not scheduled | 12:30\u200aAM | 12:30 AM alarm\" [child_actions: ID: 29 (12:30\u200aAM), ID: 30 (12:30 AM alarm)]\n[ID: 31] Row (clickable): \"Alarm Not scheduled 12:30 AM Alarm is currently disabled. | Not scheduled | 12:30\u200aAM | 12:30 AM alarm\" [child_actions: ID: 36 (12:30\u200aAM), ID: 37 (12:30 AM alarm)]\n[ID: 38] Row (clickable): \"Alarm Not scheduled 12:45 AM Alarm is currently disabled. | Not scheduled | 12:45\u200aAM | 12:45 AM alarm\" [child_actions: ID: 43 (12:45\u200aAM), ID: 44 (12:45 AM alarm)]\n[ID: 45] Row (clickable): \"Alarm Not scheduled 1:00 AM Alarm is currently disabled. | Not scheduled | 1:00\u200aAM | 1:00 AM alarm\" [child_actions: ID: 50 (1:00\u200aAM), ID: 51 (1:00 AM alarm)]\n[ID: 52] Row (clickable): \"Alarm Not scheduled 1:00 AM Alarm is currently disabled. | Not scheduled | 1:00\u200aAM | 1:00 AM alarm\" [child_actions: ID: 57 (1:00\u200aAM), ID: 58 (1:00 AM alarm)]\n[ID: 70] Row (clickable): \"World Clock\"\n[ID: 77] Row (clickable): \"Timers\"\n[ID: 84] Row (clickable): \"Stopwatch\"\n[ID: 91] Row (clickable): \"Bedtime\"\n[ID: 18] ImageView \"More options\" | res_id=\"overflow_action_button\" | bounds=[852,171,960,279]\n[ID: 23] GridView | scrollable=true | res_id=\"alarm_recycler_view\" | bounds=[0,297,960,1938]\n[ID: 59] Button \"Add alarm\" | res_id=\"fab\" | bounds=[744,1722,924,1902]\n",
+      "decision": {
+        "checkpoints": [
+          {
+            "id": 1,
+            "goal": "Open Clock app and view Alarms tab",
+            "status": "DONE"
+          },
+          {
+            "id": 2,
+            "goal": "Identify inactive alarms sorted by time (earliest)",
+            "status": "IN_PROGRESS"
+          },
+          {
+            "id": 3,
+            "goal": "Delete 2 earliest inactive alarms",
+            "status": "PENDING"
+          }
+        ],
+        "scratchpad": "Clock app is open and we see multiple inactive alarms. The earliest inactive alarms are at 12:30 AM (ID: 24 and ID: 31). Tapping the first one to inspect and delete it.",
+        "task_status": "IN_PROGRESS",
+        "status_reason": "Identified earliest inactive alarm at 12:30 AM. Proceeding to tap it.",
+        "request_screenshot": true,
+        "action_chain": [
+          {
+            "pre_condition": "ALARM_LIST_VISIBLE",
+            "action_type": "TAP",
+            "target_id": 24,
+            "x_norm": null,
+            "y_norm": null,
+            "text": null,
+            "submit_enter": false,
+            "scroll_direction": null,
+            "app_query": null,
+            "system_panel": null
+          }
+        ]
+      }
+    },
+    {
+      "step": 4,
+      "timestamp": 1793000496167,
+      "timings": {
+        "settleMs": 0,
+        "perceptionMs": 17,
+        "llmMs": 1565,
+        "actionMs": 295,
+        "turnTotalMs": 1877
+      },
+      "checkpoints": [
+        {
+          "id": 1,
+          "goal": "Open Clock app and view Alarms tab",
+          "status": "DONE"
+        },
+        {
+          "id": 2,
+          "goal": "Identify inactive alarms sorted by time (earliest)",
+          "status": "IN_PROGRESS"
+        },
+        {
+          "id": 3,
+          "goal": "Delete 2 earliest inactive alarms",
+          "status": "PENDING"
+        }
+      ],
+      "scratchpad": "Tapped the first 12:30 AM inactive alarm, which opened its edit/options view. Now let's tap 'More options' (ID: 58) to find the delete button.",
+      "perceptionTree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 19] Row (clickable): \"12:30\u200aAM | Edit\" [child_actions: ID: 21 (Edit)]\n[ID: 35] Row (clickable): \"Alarm is off | Schedule alarm\"\n[ID: 38] Row (clickable): \"Alarm name | Alarm\"\n[ID: 41] Row (clickable): \"Sound | Default (Bright Morning)\"\n[ID: 64] Row (clickable): \"Alarm Not scheduled 12:30 AM Alarm is currently disabled. | Not scheduled\"\n[ID: 14] View | res_id=\"touch_outside\" | bounds=[0,427,960,2569]\n[ID: 25] CheckBox \"S\" | checked=false | res_id=\"day_button_0\" | bounds=[36,1438,149,1546]\n[ID: 26] CheckBox \"M\" | checked=false | res_id=\"day_button_1\" | bounds=[165,1438,278,1546]\n[ID: 27] CheckBox \"T\" | checked=false | res_id=\"day_button_2\" | bounds=[294,1438,407,1546]\n[ID: 28] CheckBox \"W\" | checked=false | res_id=\"day_button_3\" | bounds=[424,1438,537,1546]\n[ID: 29] CheckBox \"T\" | checked=false | res_id=\"day_button_4\" | bounds=[553,1438,666,1546]\n[ID: 30] CheckBox \"F\" | checked=false | res_id=\"day_button_5\" | bounds=[682,1438,795,1546]\n[ID: 31] CheckBox \"S\" | checked=false | res_id=\"day_button_6\" | bounds=[811,1438,924,1546]\n[ID: 44] Switch \"Vibrate\" | checked=true | res_id=\"vibrate\" | bounds=[36,1952,924,2060]\n[ID: 46] Switch \"Weather forecast\" | checked=false | res_id=\"weather_forecast\" | bounds=[36,2096,924,2204]\n[ID: 58] ImageView \"More options\" | res_id=\"overflow_action_button\" | bounds=[852,171,960,279]\n[ID: 63] GridView | scrollable=true | res_id=\"alarm_recycler_view\" | bounds=[0,297,960,1938]\n",
+      "decision": {
+        "checkpoints": [
+          {
+            "id": 1,
+            "goal": "Open Clock app and view Alarms tab",
+            "status": "DONE"
+          },
+          {
+            "id": 2,
+            "goal": "Identify inactive alarms sorted by time (earliest)",
+            "status": "IN_PROGRESS"
+          },
+          {
+            "id": 3,
+            "goal": "Delete 2 earliest inactive alarms",
+            "status": "PENDING"
+          }
+        ],
+        "scratchpad": "Tapped the first 12:30 AM inactive alarm, which opened its edit/options view. Now let's tap 'More options' (ID: 58) to find the delete button.",
+        "task_status": "IN_PROGRESS",
+        "status_reason": "Opened the alarm edit/details view. Tapping overflow menu to delete.",
+        "request_screenshot": true,
+        "action_chain": [
+          {
+            "pre_condition": "ALARM_EDIT_VIEW_VISIBLE",
+            "action_type": "TAP",
+            "target_id": 58,
+            "x_norm": null,
+            "y_norm": null,
+            "text": null,
+            "submit_enter": false,
+            "scroll_direction": null,
+            "app_query": null,
+            "system_panel": null
+          }
+        ]
+      }
+    },
+    {
+      "step": 5,
+      "timestamp": 1793000499412,
+      "timings": {
+        "settleMs": 0,
+        "perceptionMs": 170,
+        "llmMs": 2809,
+        "actionMs": 260,
+        "turnTotalMs": 3239
+      },
+      "checkpoints": [
+        {
+          "id": 1,
+          "goal": "Open Clock app and view Alarms tab",
+          "status": "DONE"
+        },
+        {
+          "id": 2,
+          "goal": "Identify inactive alarms sorted by time (earliest)",
+          "status": "DONE"
+        },
+        {
+          "id": 3,
+          "goal": "Delete 2 earliest inactive alarms",
+          "status": "IN_PROGRESS"
+        }
+      ],
+      "scratchpad": "Visible screen shows the edit modal for the first 12:30 AM inactive alarm. There is a 'Delete' button with ID 51. I will tap ID 51 to delete the first alarm.",
+      "perceptionTree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 19] Row (clickable): \"12:30\u200aAM | Edit\" [child_actions: ID: 21 (Edit)]\n[ID: 35] Row (clickable): \"Alarm is off | Schedule alarm\"\n[ID: 38] Row (clickable): \"Alarm name | Alarm\"\n[ID: 41] Row (clickable): \"Sound | Default (Bright Morning)\"\n[ID: 47] Row (clickable): \"Routines\" [child_actions: ID: 49 (ImageButton)]\n[ID: 14] View | res_id=\"touch_outside\" | bounds=[0,0,960,2142]\n[ID: 25] CheckBox \"S\" | checked=false | res_id=\"day_button_0\" | bounds=[36,1011,149,1119]\n[ID: 26] CheckBox \"M\" | checked=false | res_id=\"day_button_1\" | bounds=[165,1011,278,1119]\n[ID: 27] CheckBox \"T\" | checked=false | res_id=\"day_button_2\" | bounds=[294,1011,407,1119]\n[ID: 28] CheckBox \"W\" | checked=false | res_id=\"day_button_3\" | bounds=[424,1011,537,1119]\n[ID: 29] CheckBox \"T\" | checked=false | res_id=\"day_button_4\" | bounds=[553,1011,666,1119]\n[ID: 30] CheckBox \"F\" | checked=false | res_id=\"day_button_5\" | bounds=[682,1011,795,1119]\n[ID: 31] CheckBox \"S\" | checked=false | res_id=\"day_button_6\" | bounds=[811,1011,924,1119]\n[ID: 44] Switch \"Vibrate\" | checked=true | res_id=\"vibrate\" | bounds=[36,1525,924,1633]\n[ID: 46] Switch \"Weather forecast\" | checked=false | res_id=\"weather_forecast\" | bounds=[36,1669,924,1777]\n[ID: 51] Button \"Delete\" | res_id=\"delete_button\" | bounds=[36,1953,217,2061]\n[ID: 52] Button \"Save\" | res_id=\"save_button\" | bounds=[771,1953,924,2061]\n",
+      "screenshotBase64": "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",
+      "decision": {
+        "checkpoints": [
+          {
+            "id": 1,
+            "goal": "Open Clock app and view Alarms tab",
+            "status": "DONE"
+          },
+          {
+            "id": 2,
+            "goal": "Identify inactive alarms sorted by time (earliest)",
+            "status": "DONE"
+          },
+          {
+            "id": 3,
+            "goal": "Delete 2 earliest inactive alarms",
+            "status": "IN_PROGRESS"
+          }
+        ],
+        "scratchpad": "Visible screen shows the edit modal for the first 12:30 AM inactive alarm. There is a 'Delete' button with ID 51. I will tap ID 51 to delete the first alarm.",
+        "task_status": "IN_PROGRESS",
+        "status_reason": "Deleting the first of two inactive alarms.",
+        "request_screenshot": true,
+        "action_chain": [
+          {
+            "pre_condition": "NONE",
+            "action_type": "TAP",
+            "target_id": 51,
+            "x_norm": null,
+            "y_norm": null,
+            "text": null,
+            "submit_enter": false,
+            "scroll_direction": null,
+            "app_query": null,
+            "system_panel": null
+          }
+        ]
+      }
+    },
+    {
+      "step": 6,
+      "timestamp": 1793000502449,
+      "timings": {
+        "settleMs": 0,
+        "perceptionMs": 16,
+        "llmMs": 2480,
+        "actionMs": 535,
+        "turnTotalMs": 3031
+      },
+      "checkpoints": [
+        {
+          "id": 1,
+          "goal": "Open Clock app and view Alarms tab",
+          "status": "DONE"
+        },
+        {
+          "id": 2,
+          "goal": "Identify inactive alarms sorted by time (earliest)",
+          "status": "DONE"
+        },
+        {
+          "id": 3,
+          "goal": "Delete 2 earliest inactive alarms",
+          "status": "IN_PROGRESS"
+        }
+      ],
+      "scratchpad": "One 12:30 AM inactive alarm was successfully deleted (snackbar with 'Undo' shown). Now need to delete the second earliest inactive alarm, which is another 12:30 AM inactive alarm (ID 24 or ID 31). Tapping row ID 24 to expand/edit it.",
+      "perceptionTree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 24] Row (clickable): \"Alarm Not scheduled 12:30 AM Alarm is currently disabled. | Not scheduled | 12:30\u200aAM | 12:30 AM alarm\" [child_actions: ID: 29 (12:30\u200aAM), ID: 30 (12:30 AM alarm)]\n[ID: 31] Row (clickable): \"Alarm Not scheduled 12:30 AM Alarm is currently disabled. | Not scheduled | 12:30\u200aAM | 12:30 AM alarm\" [child_actions: ID: 36 (12:30\u200aAM), ID: 37 (12:30 AM alarm)]\n[ID: 38] Row (clickable): \"Alarm Not scheduled 12:45 AM Alarm is currently disabled. | Not scheduled | 12:45\u200aAM | 12:45 AM alarm\" [child_actions: ID: 43 (12:45\u200aAM), ID: 44 (12:45 AM alarm)]\n[ID: 45] Row (clickable): \"Alarm Not scheduled 1:00 AM Alarm is currently disabled. | Not scheduled | 1:00\u200aAM | 1:00 AM alarm\" [child_actions: ID: 50 (1:00\u200aAM), ID: 51 (1:00 AM alarm)]\n[ID: 52] Row (clickable): \"Alarm Not scheduled 1:00 AM Alarm is currently disabled. | Not scheduled | 1:00\u200aAM | 1:00 AM alarm\" [child_actions: ID: 57 (1:00\u200aAM), ID: 58 (1:00 AM alarm)]\n[ID: 70] Row (clickable): \"World Clock\"\n[ID: 77] Row (clickable): \"Timers\"\n[ID: 84] Row (clickable): \"Stopwatch\"\n[ID: 91] Row (clickable): \"Bedtime\"\n[ID: 18] ImageView \"More options\" | res_id=\"overflow_action_button\" | bounds=[852,171,960,279]\n[ID: 23] GridView | scrollable=true | res_id=\"alarm_recycler_view\" | bounds=[0,297,960,1938]\n[ID: 59] Button \"Add alarm\" | res_id=\"fab\" | bounds=[744,1722,924,1902]\n[ID: 101] Button \"Undo\" | res_id=\"snackbar_action\" | bounds=[750,1570,904,1683]\n",
+      "decision": {
+        "checkpoints": [
+          {
+            "id": 1,
+            "goal": "Open Clock app and view Alarms tab",
+            "status": "DONE"
+          },
+          {
+            "id": 2,
+            "goal": "Identify inactive alarms sorted by time (earliest)",
+            "status": "DONE"
+          },
+          {
+            "id": 3,
+            "goal": "Delete 2 earliest inactive alarms",
+            "status": "IN_PROGRESS"
+          }
+        ],
+        "scratchpad": "One 12:30 AM inactive alarm was successfully deleted (snackbar with 'Undo' shown). Now need to delete the second earliest inactive alarm, which is another 12:30 AM inactive alarm (ID 24 or ID 31). Tapping row ID 24 to expand/edit it.",
+        "task_status": "IN_PROGRESS",
+        "status_reason": "Deleted 1 of 2 earliest inactive alarms, now proceeding to delete the second one.",
+        "request_screenshot": false,
+        "action_chain": [
+          {
+            "pre_condition": "NONE",
+            "action_type": "TAP",
+            "target_id": 24,
+            "x_norm": null,
+            "y_norm": null,
+            "text": null,
+            "submit_enter": false,
+            "scroll_direction": null,
+            "app_query": null,
+            "system_panel": null
+          }
+        ]
+      }
+    },
+    {
+      "step": 7,
+      "timestamp": 1793000505253,
+      "timings": {
+        "settleMs": 0,
+        "perceptionMs": 16,
+        "llmMs": 2519,
+        "actionMs": 260,
+        "turnTotalMs": 2795
+      },
+      "checkpoints": [
+        {
+          "id": 1,
+          "goal": "Open Clock app and view Alarms tab",
+          "status": "DONE"
+        },
+        {
+          "id": 2,
+          "goal": "Identify inactive alarms sorted by time (earliest)",
+          "status": "DONE"
+        },
+        {
+          "id": 3,
+          "goal": "Delete 2 earliest inactive alarms",
+          "status": "IN_PROGRESS"
+        }
+      ],
+      "scratchpad": "Deleted first 12:30 AM inactive alarm. Currently expanded second 12:30 AM inactive alarm detail view. Need to scroll down to find the Delete button.",
+      "perceptionTree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 19] Row (clickable): \"12:30\u200aAM | Edit\" [child_actions: ID: 21 (Edit)]\n[ID: 35] Row (clickable): \"Alarm is off | Schedule alarm\"\n[ID: 38] Row (clickable): \"Alarm name | Alarm\"\n[ID: 41] Row (clickable): \"Sound | Default (Bright Morning)\"\n[ID: 64] Row (clickable): \"Alarm Not scheduled 12:30 AM Alarm is currently disabled. | Not scheduled\"\n[ID: 14] View | res_id=\"touch_outside\" | bounds=[0,422,960,2564]\n[ID: 25] CheckBox \"S\" | checked=false | res_id=\"day_button_0\" | bounds=[36,1433,149,1541]\n[ID: 26] CheckBox \"M\" | checked=false | res_id=\"day_button_1\" | bounds=[165,1433,278,1541]\n[ID: 27] CheckBox \"T\" | checked=false | res_id=\"day_button_2\" | bounds=[294,1433,407,1541]\n[ID: 28] CheckBox \"W\" | checked=false | res_id=\"day_button_3\" | bounds=[424,1433,537,1541]\n[ID: 29] CheckBox \"T\" | checked=false | res_id=\"day_button_4\" | bounds=[553,1433,666,1541]\n[ID: 30] CheckBox \"F\" | checked=false | res_id=\"day_button_5\" | bounds=[682,1433,795,1541]\n[ID: 31] CheckBox \"S\" | checked=false | res_id=\"day_button_6\" | bounds=[811,1433,924,1541]\n[ID: 44] Switch \"Vibrate\" | checked=true | res_id=\"vibrate\" | bounds=[36,1947,924,2055]\n[ID: 46] Switch \"Weather forecast\" | checked=false | res_id=\"weather_forecast\" | bounds=[36,2091,924,2199]\n[ID: 58] ImageView \"More options\" | res_id=\"overflow_action_button\" | bounds=[852,171,960,279]\n[ID: 63] GridView | scrollable=true | res_id=\"alarm_recycler_view\" | bounds=[0,297,960,1938]\n",
+      "decision": {
+        "checkpoints": [
+          {
+            "id": 1,
+            "goal": "Open Clock app and view Alarms tab",
+            "status": "DONE"
+          },
+          {
+            "id": 2,
+            "goal": "Identify inactive alarms sorted by time (earliest)",
+            "status": "DONE"
+          },
+          {
+            "id": 3,
+            "goal": "Delete 2 earliest inactive alarms",
+            "status": "IN_PROGRESS"
+          }
+        ],
+        "scratchpad": "Deleted first 12:30 AM inactive alarm. Currently expanded second 12:30 AM inactive alarm detail view. Need to scroll down to find the Delete button.",
+        "task_status": "IN_PROGRESS",
+        "status_reason": "Deleting the second earliest inactive alarm.",
+        "request_screenshot": true,
+        "action_chain": [
+          {
+            "pre_condition": "NONE",
+            "action_type": "SCROLL",
+            "target_id": 63,
+            "x_norm": null,
+            "y_norm": null,
+            "text": null,
+            "submit_enter": false,
+            "scroll_direction": "DOWN",
+            "app_query": null,
+            "system_panel": null
+          }
+        ]
+      }
+    },
+    {
+      "step": 8,
+      "timestamp": 1793000507509,
+      "timings": {
+        "settleMs": 0,
+        "perceptionMs": 15,
+        "llmMs": 1969,
+        "actionMs": 266,
+        "turnTotalMs": 2250
+      },
+      "checkpoints": [
+        {
+          "id": 1,
+          "goal": "Open Clock app and view Alarms tab",
+          "status": "DONE"
+        },
+        {
+          "id": 2,
+          "goal": "Identify inactive alarms sorted by time (earliest)",
+          "status": "DONE"
+        },
+        {
+          "id": 3,
+          "goal": "Delete 2 earliest inactive alarms",
+          "status": "IN_PROGRESS"
+        }
+      ],
+      "scratchpad": "Deleted first 12:30 AM inactive alarm. Currently expanded second 12:30 AM inactive alarm detail view. Delete button is visible at ID 51.",
+      "perceptionTree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 19] Row (clickable): \"12:30\u200aAM | Edit\" [child_actions: ID: 21 (Edit)]\n[ID: 35] Row (clickable): \"Alarm is off | Schedule alarm\"\n[ID: 38] Row (clickable): \"Alarm name | Alarm\"\n[ID: 41] Row (clickable): \"Sound | Default (Bright Morning)\"\n[ID: 47] Row (clickable): \"Routines\" [child_actions: ID: 49 (ImageButton)]\n[ID: 14] View | res_id=\"touch_outside\" | bounds=[0,0,960,2142]\n[ID: 25] CheckBox \"S\" | checked=false | res_id=\"day_button_0\" | bounds=[36,1011,149,1119]\n[ID: 26] CheckBox \"M\" | checked=false | res_id=\"day_button_1\" | bounds=[165,1011,278,1119]\n[ID: 27] CheckBox \"T\" | checked=false | res_id=\"day_button_2\" | bounds=[294,1011,407,1119]\n[ID: 28] CheckBox \"W\" | checked=false | res_id=\"day_button_3\" | bounds=[424,1011,537,1119]\n[ID: 29] CheckBox \"T\" | checked=false | res_id=\"day_button_4\" | bounds=[553,1011,666,1119]\n[ID: 30] CheckBox \"F\" | checked=false | res_id=\"day_button_5\" | bounds=[682,1011,795,1119]\n[ID: 31] CheckBox \"S\" | checked=false | res_id=\"day_button_6\" | bounds=[811,1011,924,1119]\n[ID: 44] Switch \"Vibrate\" | checked=true | res_id=\"vibrate\" | bounds=[36,1525,924,1633]\n[ID: 46] Switch \"Weather forecast\" | checked=false | res_id=\"weather_forecast\" | bounds=[36,1669,924,1777]\n[ID: 51] Button \"Delete\" | res_id=\"delete_button\" | bounds=[36,1953,217,2061]\n[ID: 52] Button \"Save\" | res_id=\"save_button\" | bounds=[771,1953,924,2061]\n",
+      "decision": {
+        "checkpoints": [
+          {
+            "id": 1,
+            "goal": "Open Clock app and view Alarms tab",
+            "status": "DONE"
+          },
+          {
+            "id": 2,
+            "goal": "Identify inactive alarms sorted by time (earliest)",
+            "status": "DONE"
+          },
+          {
+            "id": 3,
+            "goal": "Delete 2 earliest inactive alarms",
+            "status": "IN_PROGRESS"
+          }
+        ],
+        "scratchpad": "Deleted first 12:30 AM inactive alarm. Currently expanded second 12:30 AM inactive alarm detail view. Delete button is visible at ID 51.",
+        "task_status": "IN_PROGRESS",
+        "status_reason": "Tapping Delete button to remove the second earliest inactive alarm.",
+        "request_screenshot": true,
+        "action_chain": [
+          {
+            "pre_condition": "NONE",
+            "action_type": "TAP",
+            "target_id": 51,
+            "x_norm": null,
+            "y_norm": null,
+            "text": null,
+            "submit_enter": false,
+            "scroll_direction": null,
+            "app_query": null,
+            "system_panel": null
+          }
+        ]
+      }
+    },
+    {
+      "step": 9,
+      "timestamp": 1793000510471,
+      "timings": {
+        "settleMs": 1,
+        "perceptionMs": 14,
+        "llmMs": 2369,
+        "actionMs": 571,
+        "turnTotalMs": 2955
+      },
+      "checkpoints": [
+        {
+          "id": 1,
+          "goal": "Open Clock app and view Alarms tab",
+          "status": "DONE"
+        },
+        {
+          "id": 2,
+          "goal": "Identify inactive alarms sorted by time (earliest)",
+          "status": "DONE"
+        },
+        {
+          "id": 3,
+          "goal": "Delete 2 earliest inactive alarms",
+          "status": "IN_PROGRESS"
+        }
+      ],
+      "scratchpad": "Deleted first 12:30 AM inactive alarm at Step 5. Need to delete second 12:30 AM inactive alarm (ID 24). Tapping ID 24 to expand it and find delete button.",
+      "perceptionTree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 24] Row (clickable): \"Alarm Not scheduled 12:30 AM Alarm is currently disabled. | Not scheduled | 12:30\u200aAM | 12:30 AM alarm\" [child_actions: ID: 29 (12:30\u200aAM), ID: 30 (12:30 AM alarm)]\n[ID: 31] Row (clickable): \"Alarm Not scheduled 12:45 AM Alarm is currently disabled. | Not scheduled | 12:45\u200aAM | 12:45 AM alarm\" [child_actions: ID: 36 (12:45\u200aAM), ID: 37 (12:45 AM alarm)]\n[ID: 38] Row (clickable): \"Alarm Not scheduled 1:00 AM Alarm is currently disabled. | Not scheduled | 1:00\u200aAM | 1:00 AM alarm\" [child_actions: ID: 43 (1:00\u200aAM), ID: 44 (1:00 AM alarm)]\n[ID: 45] Row (clickable): \"Alarm Not scheduled 1:00 AM Alarm is currently disabled. | Not scheduled | 1:00\u200aAM | 1:00 AM alarm\" [child_actions: ID: 50 (1:00\u200aAM), ID: 51 (1:00 AM alarm)]\n[ID: 52] Row (clickable): \"Alarm Not scheduled 1:00 AM Alarm is currently disabled. | Not scheduled | 1:00\u200aAM | 1:00 AM alarm\" [child_actions: ID: 57 (1:00\u200aAM), ID: 58 (1:00 AM alarm)]\n[ID: 59] Row (clickable): \"Alarm Not scheduled 1:05 AM Alarm is currently disabled. | Not scheduled | 1:05\u200aAM | 1:05 AM alarm\" [child_actions: ID: 64 (1:05\u200aAM), ID: 65 (1:05 AM alarm)]\n[ID: 77] Row (clickable): \"World Clock\"\n[ID: 84] Row (clickable): \"Timers\"\n[ID: 91] Row (clickable): \"Stopwatch\"\n[ID: 98] Row (clickable): \"Bedtime\"\n[ID: 18] ImageView \"More options\" | res_id=\"overflow_action_button\" | bounds=[852,171,960,279]\n[ID: 23] GridView | scrollable=true | res_id=\"alarm_recycler_view\" | bounds=[0,297,960,1938]\n[ID: 66] Button \"Add alarm\" | res_id=\"fab\" | bounds=[744,1722,924,1902]\n[ID: 108] Button \"Undo\" | res_id=\"snackbar_action\" | bounds=[763,1567,924,1686]\n",
+      "decision": {
+        "checkpoints": [
+          {
+            "id": 1,
+            "goal": "Open Clock app and view Alarms tab",
+            "status": "DONE"
+          },
+          {
+            "id": 2,
+            "goal": "Identify inactive alarms sorted by time (earliest)",
+            "status": "DONE"
+          },
+          {
+            "id": 3,
+            "goal": "Delete 2 earliest inactive alarms",
+            "status": "IN_PROGRESS"
+          }
+        ],
+        "scratchpad": "Deleted first 12:30 AM inactive alarm at Step 5. Need to delete second 12:30 AM inactive alarm (ID 24). Tapping ID 24 to expand it and find delete button.",
+        "task_status": "IN_PROGRESS",
+        "status_reason": "Expanding the second 12:30 AM inactive alarm to reveal its delete button.",
+        "request_screenshot": true,
+        "action_chain": [
+          {
+            "pre_condition": "NONE",
+            "action_type": "TAP",
+            "target_id": 24,
+            "x_norm": null,
+            "y_norm": null,
+            "text": null,
+            "submit_enter": false,
+            "scroll_direction": null,
+            "app_query": null,
+            "system_panel": null
+          }
+        ]
+      }
+    },
+    {
+      "step": 10,
+      "timestamp": 1793000513541,
+      "timings": {
+        "settleMs": 0,
+        "perceptionMs": 24,
+        "llmMs": 2515,
+        "actionMs": 524,
+        "turnTotalMs": 3063
+      },
+      "checkpoints": [
+        {
+          "id": 1,
+          "goal": "Open Clock app and view Alarms tab",
+          "status": "DONE"
+        },
+        {
+          "id": 2,
+          "goal": "Identify inactive alarms sorted by time (earliest)",
+          "status": "DONE"
+        },
+        {
+          "id": 3,
+          "goal": "Delete 2 earliest inactive alarms",
+          "status": "IN_PROGRESS"
+        }
+      ],
+      "scratchpad": "Deleted first inactive alarm. Currently expanded on second earliest inactive alarm (12:45 AM). Need to scroll down to find the Delete button.",
+      "perceptionTree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 19] Row (clickable): \"12:45\u200aAM | Edit\" [child_actions: ID: 21 (Edit)]\n[ID: 35] Row (clickable): \"Alarm is off | Schedule alarm\"\n[ID: 38] Row (clickable): \"Alarm name | Alarm\"\n[ID: 41] Row (clickable): \"Sound | Default (Bright Morning)\"\n[ID: 64] Row (clickable): \"Alarm Not scheduled 12:45 AM Alarm is currently disabled. | Not scheduled\"\n[ID: 14] View | res_id=\"touch_outside\" | bounds=[0,422,960,2564]\n[ID: 25] CheckBox \"S\" | checked=false | res_id=\"day_button_0\" | bounds=[36,1433,149,1541]\n[ID: 26] CheckBox \"M\" | checked=false | res_id=\"day_button_1\" | bounds=[165,1433,278,1541]\n[ID: 27] CheckBox \"T\" | checked=false | res_id=\"day_button_2\" | bounds=[294,1433,407,1541]\n[ID: 28] CheckBox \"W\" | checked=false | res_id=\"day_button_3\" | bounds=[424,1433,537,1541]\n[ID: 29] CheckBox \"T\" | checked=false | res_id=\"day_button_4\" | bounds=[553,1433,666,1541]\n[ID: 30] CheckBox \"F\" | checked=false | res_id=\"day_button_5\" | bounds=[682,1433,795,1541]\n[ID: 31] CheckBox \"S\" | checked=false | res_id=\"day_button_6\" | bounds=[811,1433,924,1541]\n[ID: 44] Switch \"Vibrate\" | checked=true | res_id=\"vibrate\" | bounds=[36,1947,924,2055]\n[ID: 46] Switch \"Weather forecast\" | checked=false | res_id=\"weather_forecast\" | bounds=[36,2091,924,2199]\n[ID: 58] ImageView \"More options\" | res_id=\"overflow_action_button\" | bounds=[852,171,960,279]\n[ID: 63] GridView | scrollable=true | res_id=\"alarm_recycler_view\" | bounds=[0,297,960,1938]\n",
+      "decision": {
+        "checkpoints": [
+          {
+            "id": 1,
+            "goal": "Open Clock app and view Alarms tab",
+            "status": "DONE"
+          },
+          {
+            "id": 2,
+            "goal": "Identify inactive alarms sorted by time (earliest)",
+            "status": "DONE"
+          },
+          {
+            "id": 3,
+            "goal": "Delete 2 earliest inactive alarms",
+            "status": "IN_PROGRESS"
+          }
+        ],
+        "scratchpad": "Deleted first inactive alarm. Currently expanded on second earliest inactive alarm (12:45 AM). Need to scroll down to find the Delete button.",
+        "task_status": "IN_PROGRESS",
+        "status_reason": "Need to locate and click Delete button for the expanded 12:45 AM inactive alarm.",
+        "request_screenshot": true,
+        "action_chain": [
+          {
+            "pre_condition": "NONE",
+            "action_type": "SCROLL",
+            "target_id": 63,
+            "x_norm": null,
+            "y_norm": null,
+            "text": null,
+            "submit_enter": false,
+            "scroll_direction": null,
+            "app_query": null,
+            "system_panel": null
+          },
+          {
+            "pre_condition": "NONE",
+            "action_type": "SCROLL",
+            "target_id": null,
+            "x_norm": null,
+            "y_norm": null,
+            "text": null,
+            "submit_enter": false,
+            "scroll_direction": "DOWN",
+            "app_query": null,
+            "system_panel": null
+          }
+        ]
+      }
+    },
+    {
+      "step": 11,
+      "timestamp": 1793000517181,
+      "timings": {
+        "settleMs": 1,
+        "perceptionMs": 15,
+        "llmMs": 2215,
+        "actionMs": 1400,
+        "turnTotalMs": 3631
+      },
+      "checkpoints": [
+        {
+          "id": 1,
+          "goal": "Open Clock app and view Alarms tab",
+          "status": "DONE"
+        },
+        {
+          "id": 2,
+          "goal": "Identify inactive alarms sorted by time (earliest)",
+          "status": "DONE"
+        },
+        {
+          "id": 3,
+          "goal": "Delete 2 earliest inactive alarms",
+          "status": "IN_PROGRESS"
+        }
+      ],
+      "scratchpad": "Deleted first inactive alarm. Now tapping Delete on second earliest inactive alarm (12:45 AM).",
+      "perceptionTree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 19] Row (clickable): \"12:45\u200aAM | Edit\" [child_actions: ID: 21 (Edit)]\n[ID: 35] Row (clickable): \"Alarm is off | Schedule alarm\"\n[ID: 38] Row (clickable): \"Alarm name | Alarm\"\n[ID: 41] Row (clickable): \"Sound | Default (Bright Morning)\"\n[ID: 47] Row (clickable): \"Routines\" [child_actions: ID: 49 (ImageButton)]\n[ID: 14] View | res_id=\"touch_outside\" | bounds=[0,0,960,2142]\n[ID: 25] CheckBox \"S\" | checked=false | res_id=\"day_button_0\" | bounds=[36,1011,149,1119]\n[ID: 26] CheckBox \"M\" | checked=false | res_id=\"day_button_1\" | bounds=[165,1011,278,1119]\n[ID: 27] CheckBox \"T\" | checked=false | res_id=\"day_button_2\" | bounds=[294,1011,407,1119]\n[ID: 28] CheckBox \"W\" | checked=false | res_id=\"day_button_3\" | bounds=[424,1011,537,1119]\n[ID: 29] CheckBox \"T\" | checked=false | res_id=\"day_button_4\" | bounds=[553,1011,666,1119]\n[ID: 30] CheckBox \"F\" | checked=false | res_id=\"day_button_5\" | bounds=[682,1011,795,1119]\n[ID: 31] CheckBox \"S\" | checked=false | res_id=\"day_button_6\" | bounds=[811,1011,924,1119]\n[ID: 44] Switch \"Vibrate\" | checked=true | res_id=\"vibrate\" | bounds=[36,1525,924,1633]\n[ID: 46] Switch \"Weather forecast\" | checked=false | res_id=\"weather_forecast\" | bounds=[36,1669,924,1777]\n[ID: 51] Button \"Delete\" | res_id=\"delete_button\" | bounds=[36,1953,217,2061]\n[ID: 52] Button \"Save\" | res_id=\"save_button\" | bounds=[771,1953,924,2061]\n",
+      "decision": {
+        "checkpoints": [
+          {
+            "id": 1,
+            "goal": "Open Clock app and view Alarms tab",
+            "status": "DONE"
+          },
+          {
+            "id": 2,
+            "goal": "Identify inactive alarms sorted by time (earliest)",
+            "status": "DONE"
+          },
+          {
+            "id": 3,
+            "goal": "Delete 2 earliest inactive alarms",
+            "status": "IN_PROGRESS"
+          }
+        ],
+        "scratchpad": "Deleted first inactive alarm. Now tapping Delete on second earliest inactive alarm (12:45 AM).",
+        "task_status": "IN_PROGRESS",
+        "status_reason": "Tapping the Delete button to remove the second inactive alarm.",
+        "request_screenshot": false,
+        "action_chain": [
+          {
+            "pre_condition": "NONE",
+            "action_type": "TAP",
+            "target_id": 51,
+            "x_norm": null,
+            "y_norm": null,
+            "text": null,
+            "submit_enter": false,
+            "scroll_direction": null,
+            "app_query": null,
+            "system_panel": null
+          }
+        ]
+      }
+    },
+    {
+      "step": 12,
+      "timestamp": 1793000519425,
+      "timings": {
+        "settleMs": 0,
+        "perceptionMs": 27,
+        "llmMs": 2209,
+        "actionMs": 0,
+        "turnTotalMs": 2236
+      },
+      "checkpoints": [
+        {
+          "id": 1,
+          "goal": "Open Clock app and view Alarms tab",
+          "status": "DONE"
+        },
+        {
+          "id": 2,
+          "goal": "Identify inactive alarms sorted by time (earliest)",
+          "status": "DONE"
+        },
+        {
+          "id": 3,
+          "goal": "Delete 2 earliest inactive alarms",
+          "status": "DONE"
+        }
+      ],
+      "scratchpad": "Deleted two earliest inactive alarms successfully.",
+      "perceptionTree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 24] Row (clickable): \"Alarm Not scheduled 1:00 AM Alarm is currently disabled. | Not scheduled | 1:00\u200aAM | 1:00 AM alarm\" [child_actions: ID: 29 (1:00\u200aAM), ID: 30 (1:00 AM alarm)]\n[ID: 31] Row (clickable): \"Alarm Not scheduled 1:00 AM Alarm is currently disabled. | Not scheduled | 1:00\u200aAM | 1:00 AM alarm\" [child_actions: ID: 36 (1:00\u200aAM), ID: 37 (1:00 AM alarm)]\n[ID: 38] Row (clickable): \"Alarm Not scheduled 1:00 AM Alarm is currently disabled. | Not scheduled | 1:00\u200aAM | 1:00 AM alarm\" [child_actions: ID: 43 (1:00\u200aAM), ID: 44 (1:00 AM alarm)]\n[ID: 45] Row (clickable): \"Alarm Not scheduled 1:05 AM Alarm is currently disabled. | Not scheduled | 1:05\u200aAM | 1:05 AM alarm\" [child_actions: ID: 50 (1:05\u200aAM), ID: 51 (1:05 AM alarm)]\n[ID: 52] Row (clickable): \"Alarm Not scheduled 1:20 AM Alarm is currently disabled. | Not scheduled | 1:20\u200aAM | 1:20 AM alarm\" [child_actions: ID: 57 (1:20\u200aAM), ID: 58 (1:20 AM alarm)]\n[ID: 70] Row (clickable): \"World Clock\"\n[ID: 77] Row (clickable): \"Timers\"\n[ID: 84] Row (clickable): \"Stopwatch\"\n[ID: 91] Row (clickable): \"Bedtime\"\n[ID: 18] ImageView \"More options\" | res_id=\"overflow_action_button\" | bounds=[852,171,960,279]\n[ID: 23] GridView | scrollable=true | res_id=\"alarm_recycler_view\" | bounds=[0,297,960,1938]\n[ID: 59] Button \"Add alarm\" | res_id=\"fab\" | bounds=[744,1722,924,1902]\n[ID: 101] Button \"Undo\" | res_id=\"snackbar_action\" | bounds=[763,1567,924,1686]\n",
+      "decision": {
+        "checkpoints": [
+          {
+            "id": 1,
+            "goal": "Open Clock app and view Alarms tab",
+            "status": "DONE"
+          },
+          {
+            "id": 2,
+            "goal": "Identify inactive alarms sorted by time (earliest)",
+            "status": "DONE"
+          },
+          {
+            "id": 3,
+            "goal": "Delete 2 earliest inactive alarms",
+            "status": "DONE"
+          }
+        ],
+        "scratchpad": "Deleted two earliest inactive alarms successfully.",
+        "task_status": "COMPLETE",
+        "status_reason": "Two earliest inactive alarms have been deleted.",
+        "request_screenshot": false,
+        "action_chain": []
+      }
+    }
+  ],
+  "taskLogs": []
+}

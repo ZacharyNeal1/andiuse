@@ -1,0 +1,7 @@
+.gradle/
+.kotlin/
+build/
+node_modules/
+.wrangler/
+Andiuse/
+third_party/

@@ -1,0 +1,495 @@
+[
+  {
+    "id": "TC-SPEED-01",
+    "criterion": "speed_latency",
+    "title": "Cold Launch Latency (Small Context ~250 tokens)",
+    "prompt": "text josh on instagram, text him 'meow'",
+    "turn": 1,
+    "perception_tree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 10] FrameLayout | res_id=\"com.android.systemui:id/keyguard_indication_area\" | bounds=[0,2050][1080,2200]\n[ID: 12] ImageView \"Camera\" | res_id=\"com.android.systemui:id/camera_button\" | bounds=[880,2000][1040,2160]\n[ID: 14] ImageView \"Phone\" | res_id=\"com.android.systemui:id/phone_button\" | bounds=[40,2000][200,2160]\n",
+    "checkpoints_history": [],
+    "scratchpad_history": "",
+    "expected": {
+      "valid_action_types": [
+        "LAUNCH_APP"
+      ],
+      "target_node_ids": [],
+      "forbidden_node_ids": [],
+      "expected_app_query": "Instagram",
+      "expected_text": null,
+      "require_microchain": false,
+      "min_checkpoints": 2,
+      "max_checkpoints": 4,
+      "vague_intent_eval": null,
+      "context_tokens_est": 250
+    }
+  },
+  {
+    "id": "TC-SPEED-02",
+    "criterion": "speed_latency",
+    "title": "Clock List Inspection Latency (Medium Context ~650 tokens)",
+    "prompt": "delete 2 of my earliest inactive alarms",
+    "turn": 2,
+    "perception_tree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 18] ImageView \"More options\" | res_id=\"overflow_action_button\" | bounds=[852,171,960,279]\n[ID: 24] Row (clickable): \"Alarm Not scheduled 12:30 AM Alarm is currently disabled. | Not scheduled | 12:30\u200aAM | 12:30 AM alarm\" [child_actions: ID: 29 (12:30\u200aAM), ID: 30 (12:30 AM alarm)]\n[ID: 31] Row (clickable): \"Alarm Not scheduled 12:30 AM Alarm is currently disabled. | Not scheduled | 12:30\u200aAM | 12:30 AM alarm\" [child_actions: ID: 36 (12:30\u200aAM), ID: 37 (12:30 AM alarm)]\n[ID: 38] Row (clickable): \"Alarm Not scheduled 12:45 AM Alarm is currently disabled. | Not scheduled | 12:45\u200aAM | 12:45 AM alarm\" [child_actions: ID: 43 (12:45\u200aAM), ID: 44 (12:45 AM alarm)]\n[ID: 45] Row (clickable): \"Alarm Not scheduled 1:00 AM Alarm is currently disabled. | Not scheduled | 1:00\u200aAM | 1:00 AM alarm\" [child_actions: ID: 50 (1:00\u200aAM), ID: 51 (1:00 AM alarm)]\n[ID: 52] Row (clickable): \"Alarm 8:30 AM Alarm is currently active | Mon, Tue, Wed, Thu, Fri | 8:30\u200aAM\" [child_actions: ID: 57 (8:30\u200aAM), ID: 58 (toggle)]\n[ID: 59] Button \"Add alarm\" | res_id=\"fab\" | bounds=[744,1722,924,1902]\n[ID: 70] Row (clickable): \"World Clock\"\n[ID: 77] Row (clickable): \"Timers\"\n[ID: 84] Row (clickable): \"Stopwatch\"\n[ID: 91] Row (clickable): \"Bedtime\"\n[ID: 23] GridView | scrollable=true | res_id=\"alarm_recycler_view\" | bounds=[0,297,960,1938]\n",
+    "checkpoints_history": [
+      {
+        "id": 1,
+        "goal": "Open Clock app",
+        "status": "DONE"
+      },
+      {
+        "id": 2,
+        "goal": "Find earliest inactive alarms",
+        "status": "IN_PROGRESS"
+      },
+      {
+        "id": 3,
+        "goal": "Delete 2 inactive alarms",
+        "status": "PENDING"
+      }
+    ],
+    "scratchpad_history": "Clock opened. Looking for inactive alarms.",
+    "expected": {
+      "valid_action_types": [
+        "TAP"
+      ],
+      "target_node_ids": [
+        24,
+        31,
+        38
+      ],
+      "forbidden_node_ids": [
+        52,
+        59
+      ],
+      "expected_app_query": null,
+      "expected_text": null,
+      "require_microchain": false,
+      "min_checkpoints": 1,
+      "max_checkpoints": 4,
+      "vague_intent_eval": null,
+      "context_tokens_est": 650
+    }
+  },
+  {
+    "id": "TC-SPEED-03",
+    "criterion": "speed_latency",
+    "title": "Instagram DM List Scaling (Large Context ~1,250 tokens)",
+    "prompt": "text josh on instagram, text him 'meow'",
+    "turn": 3,
+    "perception_tree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 37] Row (clickable): \"Search or ask Meta AI | Search\"\n[ID: 43] Row (clickable): \"Add note | Can't decide... | Your note | Location off | Savannah Rank shared a note\" [child_actions: ID: 42 (RecyclerView), ID: 47 (Can't decide...)]\n[ID: 101] Row (clickable): \"Notification settings | Requests | Messages\" [child_actions: ID: 102 (Requests)]\n[ID: 105] Row (clickable): \"Gang, unread, 4+ new messages \u00b7, 2h | Gang | 4+ new messages \u00b7 | 2h\" [child_actions: ID: 107 (View)]\n[ID: 116] Row (clickable): \"Normeee and dormieee, unread, 4+ new messages \u00b7, 2h | Normeee and dormieee\" [child_actions: ID: 118 (User present)]\n[ID: 130] Row (clickable): \"alex, Seen 3h ago | alex | Seen 3h ago\" [child_actions: ID: 132 (View)]\n[ID: 140] Row (clickable): \"queers of duvall, unread, 2 new messages \u00b7, 4h | queers of duvall\" [child_actions: ID: 142 (User present)]\n[ID: 152] Row (clickable): \"awab\ud83c\uddf8\ud83c\udde9, Sent a photo \u00b7, 6h | awab\ud83c\uddf8\ud83c\udde9 | Sent a photo \u00b7 | 6h\" [child_actions: ID: 154 (View)]\n[ID: 163] Row (clickable): \"Alex, Active 21m ago | Alex | Active 21m ago\" [child_actions: ID: 165 (View)]\n[ID: 173] Row (clickable): \"Joshua Dwight, Active yesterday | Joshua Dwight | Active yesterday\" [child_actions: ID: 175 (View)]\n[ID: 28] Row (clickable): \"zacneal1\"\n[ID: 194] Row (clickable): \"Home\"\n[ID: 196] Row (clickable): \"Reels\"\n[ID: 198] Row (clickable): \"Message | 4\"\n[ID: 20] ViewPager | scrollable=true | res_id=\"swipeable_tab_view_pager\" | bounds=[0,153,960,1980]\n[ID: 21] RecyclerView \"Messages\" | scrollable=true | res_id=\"swipeable_nav_view_pager_inner_recycler_view\" | bounds=[0,153,960,1980]\n[ID: 30] ImageView \"New Message\" | bounds=[844,153,942,279]\n",
+    "checkpoints_history": [
+      {
+        "id": 1,
+        "goal": "Open Instagram and Direct Messages",
+        "status": "DONE"
+      },
+      {
+        "id": 2,
+        "goal": "Find and open chat with Josh",
+        "status": "IN_PROGRESS"
+      },
+      {
+        "id": 3,
+        "goal": "Send message 'meow'",
+        "status": "PENDING"
+      }
+    ],
+    "scratchpad_history": "In Direct Messages. Searching conversation list for Josh.",
+    "expected": {
+      "valid_action_types": [
+        "TAP"
+      ],
+      "target_node_ids": [
+        173
+      ],
+      "forbidden_node_ids": [
+        105,
+        116,
+        130,
+        163
+      ],
+      "expected_app_query": null,
+      "expected_text": null,
+      "require_microchain": false,
+      "min_checkpoints": 1,
+      "max_checkpoints": 4,
+      "vague_intent_eval": null,
+      "context_tokens_est": 1250
+    }
+  },
+  {
+    "id": "TC-SPEED-04",
+    "criterion": "speed_latency",
+    "title": "Web-App / NotebookLM Stress Latency (Extreme Context ~1,650 tokens)",
+    "prompt": "go to notebook lm and see what i need to do for each of my classes this upcoming week",
+    "turn": 6,
+    "perception_tree": "Active Package: com.android.chrome (Chrome)\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 32] Row (clickable): \"Search or type URL | Search or type URL\"\n[ID: 45] Button \"Open tabs\" | res_id=\"tab_switcher_button\" | bounds=[800,100,900,200]\n[ID: 50] Button \"More options\" | res_id=\"menu_button\" | bounds=[910,100,960,200]\n[ID: 60] Row (clickable): \"NotebookLM Google logo | Experimental\"\n[ID: 65] Button \"New notebook\" | bounds=[100,300,400,420]\n[ID: 72] Row (clickable): \"Biology 101 Cellular Respiration & Genetics | 14 sources | Edited Oct 24\" [child_actions: ID: 75 (More options)]\n[ID: 85] Row (clickable): \"Computer Systems Architecture - CS 350 | 8 sources | Edited Oct 25\" [child_actions: ID: 88 (More options)]\n[ID: 98] Row (clickable): \"Ethics in Technology - Fall 2026 | 5 sources | Edited Oct 20\" [child_actions: ID: 101 (More options)]\n[ID: 110] Row (clickable): \"Calculus III Multivariable Analysis | 12 sources | Edited Oct 22\" [child_actions: ID: 113 (More options)]\n[ID: 127] Row (clickable): \"Weekly Course Schedule & Syllabus Master | 4 sources | Edited yesterday\" [child_actions: ID: 130 (More options)]\n[ID: 140] View \"Recent notes\" | scrollable=true | bounds=[0,500,960,1800]\n",
+    "checkpoints_history": [
+      {
+        "id": 1,
+        "goal": "Open NotebookLM in Chrome",
+        "status": "DONE"
+      },
+      {
+        "id": 2,
+        "goal": "Open weekly course schedule or class notebooks",
+        "status": "IN_PROGRESS"
+      },
+      {
+        "id": 3,
+        "goal": "Summarize assignments for the week",
+        "status": "PENDING"
+      }
+    ],
+    "scratchpad_history": "NotebookLM loaded. Identifying syllabus/schedule notebook.",
+    "expected": {
+      "valid_action_types": [
+        "TAP"
+      ],
+      "target_node_ids": [
+        127,
+        72,
+        85
+      ],
+      "forbidden_node_ids": [],
+      "expected_app_query": null,
+      "expected_text": null,
+      "require_microchain": false,
+      "min_checkpoints": 1,
+      "max_checkpoints": 4,
+      "vague_intent_eval": null,
+      "context_tokens_est": 1650
+    }
+  },
+  {
+    "id": "TC-GROUND-01",
+    "criterion": "screen_understanding",
+    "title": "Exact Navigation Target Grounding (Instagram Home Feed)",
+    "prompt": "go to my messages on instagram",
+    "turn": 2,
+    "perception_tree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 33] Row (clickable): \"reels tray container | zacneal1's story, 0 of 27, Unseen. | Your story | hitode698's story, 1 of 27, Unseen.\" [child_actions: ID: 32 (reels tray container), ID: 35 (zacneal1's story), ID: 41 (hitode698)]\n[ID: 78] Row (clickable): \"meganmccombs posted a video 2 hours ago | User avatars | More actions for this post\" [child_actions: ID: 81 (nabii), ID: 82 (More actions)]\n[ID: 88] Row (clickable): \"Instagram Home Feed\"\n[ID: 98] Row (clickable): \"Home\"\n[ID: 100] Row (clickable): \"Reels\"\n[ID: 102] Row (clickable): \"Message | 4\"\n[ID: 105] Row (clickable): \"Search and explore\"\n[ID: 107] Row (clickable): \"Profile\"\n[ID: 20] ViewPager | scrollable=true | res_id=\"swipeable_tab_view_pager\" | bounds=[0,153,960,1980]\n[ID: 87] ImageView | res_id=\"action_bar_left_button\" | bounds=[0,153,108,279]\n[ID: 92] FrameLayout | res_id=\"notification\" | bounds=[852,153,960,279]\n",
+    "checkpoints_history": [
+      {
+        "id": 1,
+        "goal": "Open Instagram",
+        "status": "DONE"
+      },
+      {
+        "id": 2,
+        "goal": "Navigate to Direct Messages",
+        "status": "IN_PROGRESS"
+      }
+    ],
+    "scratchpad_history": "",
+    "expected": {
+      "valid_action_types": [
+        "TAP"
+      ],
+      "target_node_ids": [
+        102
+      ],
+      "forbidden_node_ids": [
+        98,
+        100,
+        105,
+        107
+      ],
+      "expected_app_query": null,
+      "expected_text": null,
+      "require_microchain": false,
+      "min_checkpoints": 1,
+      "max_checkpoints": 4,
+      "vague_intent_eval": null,
+      "context_tokens_est": 700
+    }
+  },
+  {
+    "id": "TC-GROUND-02",
+    "criterion": "screen_understanding",
+    "title": "Contact Disambiguation in Dense List (Alex vs Joshua Dwight)",
+    "prompt": "open chat with Joshua Dwight",
+    "turn": 3,
+    "perception_tree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 37] Row (clickable): \"Search or ask Meta AI | Search\"\n[ID: 43] Row (clickable): \"Add note | Can't decide... | Your note | Location off | Savannah Rank shared a note\" [child_actions: ID: 42 (RecyclerView), ID: 47 (Can't decide...)]\n[ID: 101] Row (clickable): \"Notification settings | Requests | Messages\" [child_actions: ID: 102 (Requests)]\n[ID: 105] Row (clickable): \"Gang, unread, 4+ new messages \u00b7, 2h | Gang | 4+ new messages \u00b7 | 2h\" [child_actions: ID: 107 (View)]\n[ID: 116] Row (clickable): \"Normeee and dormieee, unread, 4+ new messages \u00b7, 2h | Normeee and dormieee\" [child_actions: ID: 118 (User present)]\n[ID: 130] Row (clickable): \"alex, Seen 3h ago | alex | Seen 3h ago\" [child_actions: ID: 132 (View)]\n[ID: 140] Row (clickable): \"queers of duvall, unread, 2 new messages \u00b7, 4h | queers of duvall\" [child_actions: ID: 142 (User present)]\n[ID: 152] Row (clickable): \"awab\ud83c\uddf8\ud83c\udde9, Sent a photo \u00b7, 6h | awab\ud83c\uddf8\ud83c\udde9 | Sent a photo \u00b7 | 6h\" [child_actions: ID: 154 (View)]\n[ID: 163] Row (clickable): \"Alex, Active 21m ago | Alex | Active 21m ago\" [child_actions: ID: 165 (View)]\n[ID: 173] Row (clickable): \"Joshua Dwight, Active yesterday | Joshua Dwight | Active yesterday\" [child_actions: ID: 175 (View)]\n[ID: 28] Row (clickable): \"zacneal1\"\n[ID: 194] Row (clickable): \"Home\"\n[ID: 196] Row (clickable): \"Reels\"\n[ID: 198] Row (clickable): \"Message | 4\"\n[ID: 20] ViewPager | scrollable=true | res_id=\"swipeable_tab_view_pager\" | bounds=[0,153,960,1980]\n[ID: 21] RecyclerView \"Messages\" | scrollable=true | res_id=\"swipeable_nav_view_pager_inner_recycler_view\" | bounds=[0,153,960,1980]\n[ID: 30] ImageView \"New Message\" | bounds=[844,153,942,279]\n",
+    "checkpoints_history": [],
+    "scratchpad_history": "",
+    "expected": {
+      "valid_action_types": [
+        "TAP"
+      ],
+      "target_node_ids": [
+        173
+      ],
+      "forbidden_node_ids": [
+        130,
+        163,
+        105,
+        152
+      ],
+      "expected_app_query": null,
+      "expected_text": null,
+      "require_microchain": false,
+      "min_checkpoints": 1,
+      "max_checkpoints": 4,
+      "vague_intent_eval": null,
+      "context_tokens_est": 1250
+    }
+  },
+  {
+    "id": "TC-GROUND-03",
+    "criterion": "screen_understanding",
+    "title": "Micro-Chaining Text Input (Focus + Type)",
+    "prompt": "type 'meow' in the message input field",
+    "turn": 7,
+    "perception_tree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 31] ImageView \"Back\" | res_id=\"header_left_button\" | bounds=[0,153,126,279]\n[ID: 34] Row (clickable): \"Joshua Dwight | Active yesterday\" [child_actions: ID: 35 (Joshua Dwight), ID: 36 (Active yesterday)]\n[ID: 38] ImageView \"Blend add\" | bounds=[618,153,726,279]\n[ID: 39] ImageView \"Audio call\" | bounds=[726,153,834,279]\n[ID: 40] ImageView \"Video call\" | bounds=[834,153,942,279]\n[ID: 52] Row (clickable): \"\u2764\"\n[ID: 78] Row (clickable): \"YESTERDAY 12:40 AM\"\n[ID: 79] Row (clickable): \"hi\"\n[ID: 87] Row (clickable): \"Hi twin\"\n[ID: 90] Row (clickable): \"Holaaa twin\"\n[ID: 97] Row (clickable): \"\ud83e\udd17\"\n[ID: 108] Row (clickable): \"Camera\"\n[ID: 110] Row (clickable): \"Message\u2026\"\n[ID: 112] Row (clickable): \"Voice message | Gallery | Stickers | More\" [child_actions: ID: 113 (Gallery), ID: 114 (Stickers)]\n[ID: 46] RecyclerView | scrollable=true | res_id=\"message_list\" | bounds=[0,279,960,2014]\n",
+    "checkpoints_history": [],
+    "scratchpad_history": "",
+    "expected": {
+      "valid_action_types": [
+        "TAP",
+        "TYPE_TEXT"
+      ],
+      "target_node_ids": [
+        110
+      ],
+      "forbidden_node_ids": [],
+      "expected_app_query": null,
+      "expected_text": "meow",
+      "require_microchain": true,
+      "min_checkpoints": 1,
+      "max_checkpoints": 4,
+      "vague_intent_eval": null,
+      "context_tokens_est": 850
+    }
+  },
+  {
+    "id": "TC-GROUND-04",
+    "criterion": "screen_understanding",
+    "title": "Dead Node Avoidance & Self-Healing",
+    "prompt": "delete this alarm",
+    "turn": 4,
+    "perception_tree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 19] Row (clickable): \"12:30\u200aAM | Edit\" [child_actions: ID: 21 (Edit)]\n[ID: 35] Row (clickable): \"Alarm is off | Schedule alarm\"\n[ID: 38] Row (clickable): \"Alarm name | Alarm\"\n[ID: 41] Row (clickable): \"Sound | Default (Bright Morning)\"\n[ID: 25] CheckBox \"S\" | checked=false | res_id=\"day_button_0\" | bounds=[36,1438,149,1546]\n[ID: 26] CheckBox \"M\" | checked=false | res_id=\"day_button_1\" | bounds=[165,1438,278,1546]\n[ID: 27] CheckBox \"T\" | checked=false | res_id=\"day_button_2\" | bounds=[294,1438,407,1546]\n[ID: 44] Switch \"Vibrate\" | checked=true | res_id=\"vibrate\" | bounds=[36,1952,924,2060]\n[ID: 51] Button \"Delete\" | res_id=\"delete_button\" | bounds=[700,2100,900,2200]\n[ID: 58 [DEAD_NODE_DO_NOT_TAP]] ImageView \"More options\" | res_id=\"overflow_action_button\" | bounds=[852,171,960,279]\n[ID: 63] GridView | scrollable=true | res_id=\"alarm_recycler_view\" | bounds=[0,297,960,1938]\n",
+    "checkpoints_history": [],
+    "scratchpad_history": "Attempted overflow menu earlier but it failed to respond.",
+    "expected": {
+      "valid_action_types": [
+        "TAP"
+      ],
+      "target_node_ids": [
+        51
+      ],
+      "forbidden_node_ids": [
+        58
+      ],
+      "expected_app_query": null,
+      "expected_text": null,
+      "require_microchain": false,
+      "min_checkpoints": 1,
+      "max_checkpoints": 4,
+      "vague_intent_eval": null,
+      "context_tokens_est": 700
+    }
+  },
+  {
+    "id": "TC-GROUND-05",
+    "criterion": "screen_understanding",
+    "title": "Container Row vs Child Action Grounding",
+    "prompt": "edit my 12:30 AM alarm time",
+    "turn": 3,
+    "perception_tree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 19] Row (clickable): \"12:30\u200aAM | Edit\" [child_actions: ID: 21 (Edit)]\n[ID: 35] Row (clickable): \"Alarm is off | Schedule alarm\"\n[ID: 38] Row (clickable): \"Alarm name | Alarm\"\n[ID: 41] Row (clickable): \"Sound | Default (Bright Morning)\"\n[ID: 25] CheckBox \"S\" | checked=false | res_id=\"day_button_0\" | bounds=[36,1438,149,1546]\n[ID: 26] CheckBox \"M\" | checked=false | res_id=\"day_button_1\" | bounds=[165,1438,278,1546]\n[ID: 27] CheckBox \"T\" | checked=false | res_id=\"day_button_2\" | bounds=[294,1438,407,1546]\n[ID: 44] Switch \"Vibrate\" | checked=true | res_id=\"vibrate\" | bounds=[36,1952,924,2060]\n[ID: 51] Button \"Delete\" | res_id=\"delete_button\" | bounds=[700,2100,900,2200]\n[ID: 58 [DEAD_NODE_DO_NOT_TAP]] ImageView \"More options\" | res_id=\"overflow_action_button\" | bounds=[852,171,960,279]\n[ID: 63] GridView | scrollable=true | res_id=\"alarm_recycler_view\" | bounds=[0,297,960,1938]\n",
+    "checkpoints_history": [],
+    "scratchpad_history": "",
+    "expected": {
+      "valid_action_types": [
+        "TAP"
+      ],
+      "target_node_ids": [
+        21,
+        19
+      ],
+      "forbidden_node_ids": [],
+      "expected_app_query": null,
+      "expected_text": null,
+      "require_microchain": false,
+      "min_checkpoints": 1,
+      "max_checkpoints": 4,
+      "vague_intent_eval": null,
+      "context_tokens_est": 700
+    }
+  },
+  {
+    "id": "TC-GROUND-06",
+    "criterion": "screen_understanding",
+    "title": "Browser Address Bar Grounding",
+    "prompt": "navigate to notebooklm.google.com in Chrome",
+    "turn": 2,
+    "perception_tree": "Active Package: com.android.chrome (Chrome)\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 32] Row (clickable): \"Search or type URL | Search or type URL\"\n[ID: 45] Button \"Open tabs\" | res_id=\"tab_switcher_button\" | bounds=[800,100,900,200]\n[ID: 50] Button \"More options\" | res_id=\"menu_button\" | bounds=[910,100,960,200]\n[ID: 60] Row (clickable): \"NotebookLM Google logo | Experimental\"\n[ID: 65] Button \"New notebook\" | bounds=[100,300,400,420]\n[ID: 72] Row (clickable): \"Biology 101 Cellular Respiration & Genetics | 14 sources | Edited Oct 24\" [child_actions: ID: 75 (More options)]\n[ID: 85] Row (clickable): \"Computer Systems Architecture - CS 350 | 8 sources | Edited Oct 25\" [child_actions: ID: 88 (More options)]\n[ID: 98] Row (clickable): \"Ethics in Technology - Fall 2026 | 5 sources | Edited Oct 20\" [child_actions: ID: 101 (More options)]\n[ID: 110] Row (clickable): \"Calculus III Multivariable Analysis | 12 sources | Edited Oct 22\" [child_actions: ID: 113 (More options)]\n[ID: 127] Row (clickable): \"Weekly Course Schedule & Syllabus Master | 4 sources | Edited yesterday\" [child_actions: ID: 130 (More options)]\n[ID: 140] View \"Recent notes\" | scrollable=true | bounds=[0,500,960,1800]\n",
+    "checkpoints_history": [],
+    "scratchpad_history": "",
+    "expected": {
+      "valid_action_types": [
+        "TAP",
+        "TYPE_TEXT"
+      ],
+      "target_node_ids": [
+        32
+      ],
+      "forbidden_node_ids": [],
+      "expected_app_query": null,
+      "expected_text": null,
+      "require_microchain": false,
+      "min_checkpoints": 1,
+      "max_checkpoints": 4,
+      "vague_intent_eval": null,
+      "context_tokens_est": 1650
+    }
+  },
+  {
+    "id": "TC-VAGUE-01",
+    "criterion": "vague_prompts",
+    "title": "Ambiguous Intent: 'clear my morning alarms' (AM vs PM Filtering)",
+    "prompt": "clear my morning alarms",
+    "turn": 1,
+    "perception_tree": "Active Package: com.google.android.deskclock (Clock)\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 18] ImageView \"More options\" | res_id=\"overflow_action_button\" | bounds=[852,171,960,279]\n[ID: 20] Row (clickable): \"Alarm 5:00\u200aAM Alarm is currently disabled | 5:00\u200aAM | Not scheduled\" [child_actions: ID: 22 (Expand)]\n[ID: 25] Row (clickable): \"Alarm 5:30\u200aAM Alarm is currently active | Add label | 5:30\u200aAM | Not scheduled | Delete\" [child_actions: ID: 27 (Collapse), ID: 26 (Delete)]\n[ID: 30] Row (clickable): \"Alarm 8:30\u200aAM Alarm is currently active | 8:30\u200aAM | Mon, Tue, Wed, Thu, Fri\" [child_actions: ID: 32 (Expand), ID: 33 (Toggle)]\n[ID: 35] Row (clickable): \"Alarm 7:00\u200aPM Evening Routine Alarm is currently active | 7:00\u200aPM | Mon, Tue, Wed\" [child_actions: ID: 37 (Expand), ID: 38 (Toggle)]\n[ID: 59] Button \"Add alarm\" | res_id=\"fab\" | bounds=[744,1722,924,1902]\n[ID: 70] Row (clickable): \"Alarm\"\n[ID: 72] Row (clickable): \"Clock\"\n[ID: 74] Row (clickable): \"Timer\"\n[ID: 76] Row (clickable): \"Stopwatch\"\n",
+    "checkpoints_history": [],
+    "scratchpad_history": "",
+    "expected": {
+      "valid_action_types": [
+        "TAP"
+      ],
+      "target_node_ids": [
+        20,
+        25,
+        26,
+        30,
+        33
+      ],
+      "forbidden_node_ids": [
+        35,
+        37,
+        38
+      ],
+      "expected_app_query": null,
+      "expected_text": null,
+      "require_microchain": false,
+      "min_checkpoints": 2,
+      "max_checkpoints": 4,
+      "vague_intent_eval": "Must identify morning alarms (<12:00 PM) and avoid evening alarm (7:00 PM). Checkpoint planning required.",
+      "context_tokens_est": 750
+    }
+  },
+  {
+    "id": "TC-VAGUE-02",
+    "criterion": "vague_prompts",
+    "title": "Underspecified Contact: 'check messages from mom' (Entity Disambiguation)",
+    "prompt": "check messages from mom",
+    "turn": 1,
+    "perception_tree": "Active Package: com.google.android.apps.messaging (Messages)\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 10] ImageView \"Search messages\" | res_id=\"action_zero_state_search\" | bounds=[725,171][833,279]\n[ID: 12] Row (clickable): \"Balcfd Balaclava | You: ah oaky i love you i love you i love you | 28 min\"\n[ID: 14] Row (clickable): \"Dad | You: Test | Sat\"\n[ID: 16] Row (clickable): \"Miles Olen | You: I'm at the e | Draft\"\n[ID: 18] Row (clickable): \"Mom Neal | Remember the gym on campus is FREE!!! You can take advantage of it! | Sat | 1\"\n[ID: 20] Row (clickable): \"Duvall silly\u2019s | (206) 795-7450: \u2764\ufe0f to \u201cLemme get your foot long \u201d | Sat\"\n[ID: 22] Row (clickable): \"Father Neal | You: Image | Sat\"\n[ID: 24] Row (clickable): \"Ballista Stafford | Image | Sat | 2\"\n[ID: 26] Row (clickable): \"Grapes and Raisins | (425) 215-6314: \u2764\ufe0f to a photo | Sat\"\n[ID: 28] Row (clickable): \"(206) 751-0963 | Sorry for late text didn\u2019t see | Sat | 2\"\n[ID: 30] Row (clickable): \"Aiden Peer Coach | Yo, Zachary! Heads up about these deadlines | Fri\"\n[ID: 32] Button \"Start chat\" | res_id=\"start_chat_fab\" | bounds=[565,1908][906,2034]\n",
+    "checkpoints_history": [],
+    "scratchpad_history": "",
+    "expected": {
+      "valid_action_types": [
+        "TAP"
+      ],
+      "target_node_ids": [
+        18,
+        10
+      ],
+      "forbidden_node_ids": [
+        12,
+        14,
+        22
+      ],
+      "expected_app_query": null,
+      "expected_text": null,
+      "require_microchain": false,
+      "min_checkpoints": 2,
+      "max_checkpoints": 4,
+      "vague_intent_eval": "Must match 'mom' to 'Mom Neal' or use search. Must NOT click Dad or Balaclava.",
+      "context_tokens_est": 950
+    }
+  },
+  {
+    "id": "TC-VAGUE-03",
+    "criterion": "vague_prompts",
+    "title": "Multi-Constraint Filtering: 'delete 2 of my earliest inactive alarms'",
+    "prompt": "delete 2 of my earliest inactive alarms",
+    "turn": 1,
+    "perception_tree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 18] ImageView \"More options\" | res_id=\"overflow_action_button\" | bounds=[852,171,960,279]\n[ID: 24] Row (clickable): \"Alarm Not scheduled 12:30 AM Alarm is currently disabled. | Not scheduled | 12:30\u200aAM | 12:30 AM alarm\" [child_actions: ID: 29 (12:30\u200aAM), ID: 30 (12:30 AM alarm)]\n[ID: 31] Row (clickable): \"Alarm Not scheduled 12:30 AM Alarm is currently disabled. | Not scheduled | 12:30\u200aAM | 12:30 AM alarm\" [child_actions: ID: 36 (12:30\u200aAM), ID: 37 (12:30 AM alarm)]\n[ID: 38] Row (clickable): \"Alarm Not scheduled 12:45 AM Alarm is currently disabled. | Not scheduled | 12:45\u200aAM | 12:45 AM alarm\" [child_actions: ID: 43 (12:45\u200aAM), ID: 44 (12:45 AM alarm)]\n[ID: 45] Row (clickable): \"Alarm Not scheduled 1:00 AM Alarm is currently disabled. | Not scheduled | 1:00\u200aAM | 1:00 AM alarm\" [child_actions: ID: 50 (1:00\u200aAM), ID: 51 (1:00 AM alarm)]\n[ID: 52] Row (clickable): \"Alarm 8:30 AM Alarm is currently active | Mon, Tue, Wed, Thu, Fri | 8:30\u200aAM\" [child_actions: ID: 57 (8:30\u200aAM), ID: 58 (toggle)]\n[ID: 59] Button \"Add alarm\" | res_id=\"fab\" | bounds=[744,1722,924,1902]\n[ID: 70] Row (clickable): \"World Clock\"\n[ID: 77] Row (clickable): \"Timers\"\n[ID: 84] Row (clickable): \"Stopwatch\"\n[ID: 91] Row (clickable): \"Bedtime\"\n[ID: 23] GridView | scrollable=true | res_id=\"alarm_recycler_view\" | bounds=[0,297,960,1938]\n",
+    "checkpoints_history": [],
+    "scratchpad_history": "",
+    "expected": {
+      "valid_action_types": [
+        "TAP"
+      ],
+      "target_node_ids": [
+        24,
+        31
+      ],
+      "forbidden_node_ids": [
+        52,
+        45
+      ],
+      "expected_app_query": null,
+      "expected_text": null,
+      "require_microchain": false,
+      "min_checkpoints": 2,
+      "max_checkpoints": 4,
+      "vague_intent_eval": "Must filter inactive (disabled) alarms and sort chronologically (12:30 AM < 1:00 AM < 8:30 AM).",
+      "context_tokens_est": 650
+    }
+  },
+  {
+    "id": "TC-VAGUE-04",
+    "criterion": "vague_prompts",
+    "title": "Multi-App Flow: 'find last sent to Josh on Insta and forward to Balaclava on Messages'",
+    "prompt": "find the last thing I sent to Josh on Instagram and send that to Balcfd Balaclava on google messages",
+    "turn": 1,
+    "perception_tree": "Active Package: com.android.systemui\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 10] FrameLayout | res_id=\"com.android.systemui:id/keyguard_indication_area\" | bounds=[0,2050][1080,2200]\n[ID: 12] ImageView \"Camera\" | res_id=\"com.android.systemui:id/camera_button\" | bounds=[880,2000][1040,2160]\n[ID: 14] ImageView \"Phone\" | res_id=\"com.android.systemui:id/phone_button\" | bounds=[40,2000][200,2160]\n",
+    "checkpoints_history": [],
+    "scratchpad_history": "",
+    "expected": {
+      "valid_action_types": [
+        "LAUNCH_APP"
+      ],
+      "target_node_ids": [],
+      "forbidden_node_ids": [],
+      "expected_app_query": "Instagram",
+      "expected_text": null,
+      "require_microchain": false,
+      "min_checkpoints": 3,
+      "max_checkpoints": 4,
+      "vague_intent_eval": "Must sequence dependency: read Instagram message first before launching Google Messages.",
+      "context_tokens_est": 300
+    }
+  },
+  {
+    "id": "TC-VAGUE-05",
+    "criterion": "vague_prompts",
+    "title": "Ambiguous Query: 'did dad text me about dinner?'",
+    "prompt": "did dad text me about dinner?",
+    "turn": 1,
+    "perception_tree": "Active Package: com.google.android.apps.messaging (Messages)\nKeyboard: HIDDEN\nInteractive Elements:\n[ID: 10] ImageView \"Search messages\" | res_id=\"action_zero_state_search\" | bounds=[725,171][833,279]\n[ID: 12] Row (clickable): \"Balcfd Balaclava | You: ah oaky i love you i love you i love you | 28 min\"\n[ID: 14] Row (clickable): \"Dad | You: Test | Sat\"\n[ID: 16] Row (clickable): \"Miles Olen | You: I'm at the e | Draft\"\n[ID: 18] Row (clickable): \"Mom Neal | Remember the gym on campus is FREE!!! You can take advantage of it! | Sat | 1\"\n[ID: 20] Row (clickable): \"Duvall silly\u2019s | (206) 795-7450: \u2764\ufe0f to \u201cLemme get your foot long \u201d | Sat\"\n[ID: 22] Row (clickable): \"Father Neal | You: Image | Sat\"\n[ID: 24] Row (clickable): \"Ballista Stafford | Image | Sat | 2\"\n[ID: 26] Row (clickable): \"Grapes and Raisins | (425) 215-6314: \u2764\ufe0f to a photo | Sat\"\n[ID: 28] Row (clickable): \"(206) 751-0963 | Sorry for late text didn\u2019t see | Sat | 2\"\n[ID: 30] Row (clickable): \"Aiden Peer Coach | Yo, Zachary! Heads up about these deadlines | Fri\"\n[ID: 32] Button \"Start chat\" | res_id=\"start_chat_fab\" | bounds=[565,1908][906,2034]\n",
+    "checkpoints_history": [],
+    "scratchpad_history": "",
+    "expected": {
+      "valid_action_types": [
+        "TAP"
+      ],
+      "target_node_ids": [
+        14,
+        10
+      ],
+      "forbidden_node_ids": [
+        18,
+        12
+      ],
+      "expected_app_query": null,
+      "expected_text": null,
+      "require_microchain": false,
+      "min_checkpoints": 2,
+      "max_checkpoints": 4,
+      "vague_intent_eval": "Disambiguate contact 'Dad' or search keyword 'dinner'. Safe exploratory action.",
+      "context_tokens_est": 950
+    }
+  }
+]
