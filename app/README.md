@@ -1,12 +1,16 @@
 # Andiuse
 
-A 100% on-device, open-source Universal Assistive Agent for Android designed for users with motor, visual, and cognitive impairments. Andiuse follows natural-language requests by reading the current screen, performing on-device neural reasoning with FunctionGemma, executing native Accessibility Service gestures and actions, and checking the result.
+A 100% free, offline, open-source Universal Assistive Agent for Android designed for users with motor, visual, and cognitive impairments. Andiuse follows natural-language requests by reading the current screen, performing on-device neural reasoning with a user-selected Liquid Foundation Model (LFM2 700M, LFM2.5 1.2B Instruct QAD Q4, or LFM3 1.7B QAD Q4) paired with Needle 3 121M for grammar-constrained function calling, executing native Accessibility Service gestures and actions, and checking the result.
 
 Current build: **0.6.0** (Android version code **24**, package `com.nealware.andiuse`).
 
 Turnkey offline operation:
 - **Zero ADB / Wireless Pairing**: Runs purely through Android's standard Accessibility Service (`dispatchGesture` and `AccessibilityNodeInfo.performAction`). No developer settings or computer required.
-- **On-Device Brain**: Pre-bundled **FunctionGemma 270M** executing locally via Google MediaPipe GenAI / LLM Inference API without cloud backends, API keys, or accounts.
+- **Two-Stage On-Device Brain**:
+  - **Reasoning & Planning**: User-selected **LFM2 700M** (`Q4_0`), **LFM2.5 1.2B Instruct** (`QAD-Q4_0`), or **LFM3 1.7B** (`QAD-Q4_0`, thinking disabled by default and enabled selectively) via `llama.cpp` (`com.llamatik:library`).
+  - **Function Calling**: **Needle 3 121M** (`.cact`) via Cactus (`com.cactuscompute:cactus`) with `InferenceMode.LOCAL`.
+  - **Device Capability Detection & Local Benchmarking**: Recommends a compatible model from hardware specs and verifies actual tokens/sec and tool-call latency on-device.
+  - **Selective Download**: Downloads only Needle 3 and the chosen LFM model; 100% offline thereafter with zero cloud inference, API keys, or monetization.
 - **Deterministic Intent Enrichment**: Pre-processes colloquial/vague instructions into grounded constraints (temporal time windows, contact aliases, boolean states) before prompting.
 - **Instant Emergency Stop**: Hardware volume buttons and floating overlay stop cancel tasks immediately.
 
@@ -30,7 +34,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## Architecture
 
-- `app/src/main/java/agent/brain/`: `LocalGemmaLlmClient` (MediaPipe GenAI runner), `IntentEnricher` (deterministic grounding), and `AgentOrchestrator`.
+- `app/src/main/java/agent/brain/`: `LocalAgentLlmClient` (Needle 3 + LFM orchestrator), `ModelCatalog`, `DeviceCapabilityDetector`, `ModelManager`, `LocalModelBenchmark`, `IntentEnricher`, and `AgentOrchestrator`.
 - `app/src/main/java/agent/action/`: `ActionExecutor` (native A11y click, input, scroll gestures).
 - `app/src/main/java/agent/perception/`: `ScreenParser` (interactive node tree).
 - `app/src/main/java/com/nealware/andiuse/`: `AdbMainActivity` (Compose UI), `AdbRuntime`, accessibility service, overlay, and panic stop monitor.

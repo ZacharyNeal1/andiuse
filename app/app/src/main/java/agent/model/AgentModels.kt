@@ -418,9 +418,9 @@ data class AgentDecision(
     }
 }
 
-enum class AgentGear(val modelId: String, val thinkingBudget: Int) {
-    FAST_LITE("gemini-3.5-flash-lite", 0),
-    SMART_FLASH("gemini-3.5-flash", 128)
+enum class AgentGear(val label: String, val enableThinking: Boolean) {
+    FAST("fast", false),
+    DEEP_REASONING("reasoning", true)
 }
 
 fun selectGear(
@@ -437,9 +437,9 @@ fun selectGear(
         lastActionFailed ||
         isFinalVerificationCandidate
     ) {
-        AgentGear.SMART_FLASH
+        AgentGear.DEEP_REASONING
     } else {
-        AgentGear.FAST_LITE
+        AgentGear.FAST
     }
 }
 

@@ -27,6 +27,11 @@ data class UiBounds(val left: Int, val top: Int, val right: Int, val bottom: Int
 
 /** One noninteractive task window. Its display animation never changes planner input. */
 internal class TaskOverlay(context: Context) {
+    companion object {
+        /** Code-only toggle: set true to stream raw model thinking/output in the yellow vignette. */
+        const val SHOW_MODEL_THINKING = true
+    }
+
     private val context = context.applicationContext
     private val windows = this.context.getSystemService(WindowManager::class.java)
     private val main = Handler(Looper.getMainLooper())
@@ -51,7 +56,18 @@ internal class TaskOverlay(context: Context) {
     fun update(taskId: String, status: String) {
         checkMainThread()
         state.update(taskId, concise(status))
-        render()
+        render(immediate = false)
+    }
+
+    /** Thread-safe live model token stream update for the vignette when [SHOW_MODEL_THINKING] is true. */
+    fun updateStream(taskId: String, rawOutput: String) {
+        if (!SHOW_MODEL_THINKING) return
+        val formatted = tailForStream(rawOutput)
+        if (formatted.isEmpty()) return
+        state.update(taskId, formatted)
+        main.post {
+            if (state.snapshot().taskId == taskId) render(immediate = true)
+        }
     }
 
     /** Safe on the hardware monitor thread; cleanup errors must never interrupt task Stop. */
@@ -66,13 +82,13 @@ internal class TaskOverlay(context: Context) {
         }
     }
 
-    private fun render() {
+    private fun render(immediate: Boolean = false) {
         checkMainThread()
         val current = state.snapshot()
         if (!current.visible) { removeWindow(); return }
         check(Settings.canDrawOverlays(context)) { "Allow Andiuse to display task progress over other apps." }
         val display = view ?: StatusView(context) { regions = it }.also { view = it }
-        display.setStatus(current.status)
+        display.setStatus(current.status, immediate = immediate)
         display.visibility = View.VISIBLE
         if (!windowAdded) {
             val opacity = if (Build.VERSION.SDK_INT >= 31) {
@@ -130,6 +146,20 @@ internal class TaskOverlay(context: Context) {
         return if (text.codePointCount(0, text.length) <= 140) text else text.substring(0, text.offsetByCodePoints(0, 139)) + "…"
     }
 
+    private fun tailForStream(rawOutput: String): String {
+        val text = rawOutput
+            .replace("<|im_end|>", "")
+            .replace("<think>", "")
+            .replace("</think>", " → ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+        if (text.isEmpty()) return ""
+        val maxChars = 240
+        val count = text.codePointCount(0, text.length)
+        return if (count <= maxChars) text
+        else "…" + text.substring(text.offsetByCodePoints(0, count - (maxChars - 1)))
+    }
+
     private class StatusView(context: Context, private val updateRegions: (List<UiBounds>) -> Unit) : View(context) {
         private val density = resources.displayMetrics.density
         private val band = 14 * density
@@ -170,14 +200,20 @@ internal class TaskOverlay(context: Context) {
             setWillNotDraw(false)
         }
 
-        fun setStatus(value: String) {
+        fun setStatus(value: String, immediate: Boolean = false) {
             if (value == status) return
             status = value
-            revealed = 0
             removeCallbacks(reveal)
-            rebuildText()
-            invalidate()
-            if (isAttachedToWindow) post(reveal)
+            if (immediate) {
+                revealed = status.length
+                rebuildText()
+                invalidate()
+            } else {
+                revealed = 0
+                rebuildText()
+                invalidate()
+                if (isAttachedToWindow) post(reveal)
+            }
         }
 
         override fun onAttachedToWindow() {
@@ -216,7 +252,8 @@ internal class TaskOverlay(context: Context) {
             val textWidth = minOf((width - 40 * density).toInt(), (480 * density).toInt()).coerceAtLeast(0)
             val textLeft = ((width - textWidth) / 2 - 3 * density).toInt().coerceAtLeast(0)
             val textTop = (statusTop + 7 * density).toInt().coerceIn(0, height - 1)
-            val textBottom = ceil(statusTop + 13 * density + 2 * textPaint.fontSpacing.toDouble()).toInt().coerceIn(textTop + 1, height)
+            val maxLines = if (SHOW_MODEL_THINKING) 4 else 2
+            val textBottom = ceil(statusTop + 13 * density + maxLines * textPaint.fontSpacing.toDouble()).toInt().coerceIn(textTop + 1, height)
             updateRegions(listOf(UiBounds(0, 0, edgeSize, height), UiBounds(width - edgeSize, 0, width, height),
                 UiBounds(0, 0, width, edgeSize), UiBounds(0, height - edgeSize, width, height),
                 UiBounds(textLeft, textTop, (width - textLeft).coerceAtMost(width), textBottom)))
@@ -224,8 +261,9 @@ internal class TaskOverlay(context: Context) {
 
         private fun rebuildText() {
             val textWidth = minOf((width - 40 * density).toInt(), (480 * density).toInt())
+            val maxLines = if (SHOW_MODEL_THINKING) 4 else 2
             layout = if (textWidth > 0 && revealed > 0) StaticLayout.Builder.obtain(status, 0, revealed, textPaint, textWidth)
-                .setAlignment(Layout.Alignment.ALIGN_CENTER).setIncludePad(false).setMaxLines(2)
+                .setAlignment(Layout.Alignment.ALIGN_CENTER).setIncludePad(false).setMaxLines(maxLines)
                 .setEllipsize(TextUtils.TruncateAt.END).build() else null
         }
 

@@ -20,8 +20,8 @@ class AgentOrchestratorTest {
     fun testCreateDefaultLlmClientWithDefaultEnricher() {
         val context = FakeContext()
         val client = createDefaultLlmClient(context)
-        assertTrue(client is LocalGemmaLlmClient)
-        val localClient = client as LocalGemmaLlmClient
+        assertTrue(client is LocalAgentLlmClient)
+        val localClient = client as LocalAgentLlmClient
         assertTrue(localClient.intentEnricher is RuleBasedIntentEnricher)
     }
 
@@ -30,8 +30,8 @@ class AgentOrchestratorTest {
         val context = FakeContext()
         val noOp = NoOpIntentEnricher()
         val client = createDefaultLlmClient(context, intentEnricher = noOp)
-        assertTrue(client is LocalGemmaLlmClient)
-        val localClient = client as LocalGemmaLlmClient
+        assertTrue(client is LocalAgentLlmClient)
+        val localClient = client as LocalAgentLlmClient
         assertSame(noOp, localClient.intentEnricher)
     }
 
@@ -44,8 +44,8 @@ class AgentOrchestratorTest {
             }
         }
         val client = createDefaultLlmClient(context, intentEnricher = custom)
-        assertTrue(client is LocalGemmaLlmClient)
-        val localClient = client as LocalGemmaLlmClient
+        assertTrue(client is LocalAgentLlmClient)
+        val localClient = client as LocalAgentLlmClient
         assertSame(custom, localClient.intentEnricher)
     }
 
@@ -56,8 +56,8 @@ class AgentOrchestratorTest {
         val orchestrator = AgentOrchestrator(context, service)
 
         assertTrue(orchestrator.intentEnricher is RuleBasedIntentEnricher)
-        assertTrue(orchestrator.llmClient is LocalGemmaLlmClient)
-        val localClient = orchestrator.llmClient as LocalGemmaLlmClient
+        assertTrue(orchestrator.llmClient is LocalAgentLlmClient)
+        val localClient = orchestrator.llmClient as LocalAgentLlmClient
         assertSame(orchestrator.intentEnricher, localClient.intentEnricher)
     }
 
@@ -69,8 +69,8 @@ class AgentOrchestratorTest {
         val orchestrator = AgentOrchestrator(context, service, intentEnricher = noOp)
 
         assertSame(noOp, orchestrator.intentEnricher)
-        assertTrue(orchestrator.llmClient is LocalGemmaLlmClient)
-        val localClient = orchestrator.llmClient as LocalGemmaLlmClient
+        assertTrue(orchestrator.llmClient is LocalAgentLlmClient)
+        val localClient = orchestrator.llmClient as LocalAgentLlmClient
         assertSame(noOp, localClient.intentEnricher)
     }
 
@@ -86,7 +86,7 @@ class AgentOrchestratorTest {
         val orchestrator = AgentOrchestrator(context, service, intentEnricher = custom)
 
         assertSame(custom, orchestrator.intentEnricher)
-        val localClient = orchestrator.llmClient as LocalGemmaLlmClient
+        val localClient = orchestrator.llmClient as LocalAgentLlmClient
         assertSame(custom, localClient.intentEnricher)
     }
 
@@ -98,7 +98,7 @@ class AgentOrchestratorTest {
         val orchestrator = AgentOrchestrator(context, service, noOp)
 
         assertSame(noOp, orchestrator.intentEnricher)
-        val localClient = orchestrator.llmClient as LocalGemmaLlmClient
+        val localClient = orchestrator.llmClient as LocalAgentLlmClient
         assertSame(noOp, localClient.intentEnricher)
     }
 
@@ -143,7 +143,7 @@ class AgentOrchestratorTest {
         val orchestrator = AgentOrchestrator(context, service)
 
         assertTrue(orchestrator.intentEnricher is NoOpIntentEnricher)
-        val localClient = orchestrator.llmClient as LocalGemmaLlmClient
+        val localClient = orchestrator.llmClient as LocalAgentLlmClient
         assertTrue(localClient.intentEnricher is NoOpIntentEnricher)
     }
 }

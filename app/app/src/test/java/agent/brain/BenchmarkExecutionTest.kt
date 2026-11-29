@@ -34,10 +34,9 @@ class BenchmarkExecutionTest {
             lastActionFailed = false,
             isFinalVerificationCandidate = false
         )
-        // Fix 1: Turn 1 must use SMART_FLASH for high-intelligence decomposition + action
-        assertEquals(AgentGear.SMART_FLASH, gearTurn1)
-        assertEquals(128, gearTurn1.thinkingBudget)
-        assertEquals("gemini-3.5-flash", gearTurn1.modelId)
+        // Turn 1 must use DEEP_REASONING for high-intelligence decomposition + action
+        assertEquals(AgentGear.DEEP_REASONING, gearTurn1)
+        assertTrue(gearTurn1.enableThinking)
 
         // Mock Turn 1 Decision (merged planning + open Messages)
         val turn1Decision = AgentDecision(
@@ -160,7 +159,7 @@ class BenchmarkExecutionTest {
             lastActionFailed = false,
             isFinalVerificationCandidate = isFinalCandidate
         )
-        assertEquals(AgentGear.SMART_FLASH, gearTurn2)
+        assertEquals(AgentGear.DEEP_REASONING, gearTurn2)
 
         // Turn 2 Decision: completes task directly from the grouped row perception tree!
         val turn2Decision = AgentDecision(

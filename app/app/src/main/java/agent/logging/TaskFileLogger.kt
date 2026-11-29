@@ -2,6 +2,7 @@ package agent.logging
 
 import android.content.Context
 import android.util.Base64
+import agent.decision.StepTelemetry
 import agent.model.AgentDecision
 import agent.model.StateCheckpoint
 import com.nealware.andiuse.AndiuseLog
@@ -20,6 +21,7 @@ class TaskFileLogger(
 ) {
     private val startedAt = System.currentTimeMillis()
     private val turns = JSONArray()
+    private val decisionTelemetry = JSONArray()
 
     private var totalPerceptionMs = 0L
     private var totalLlmMs = 0L
@@ -80,6 +82,11 @@ class TaskFileLogger(
         turns.put(turnObj)
     }
 
+    fun recordDecisionTelemetry(telemetry: StepTelemetry) {
+        totalLlmMs += telemetry.latencyMs
+        decisionTelemetry.put(telemetry.toJson())
+    }
+
     @Synchronized
     fun finishAndSave(
         finalStatus: String, // "COMPLETE", "FAILED", "STOPPED", etc.
@@ -124,9 +131,10 @@ class TaskFileLogger(
             put("durationMs", totalDurationMs)
             put("finalStatus", finalStatus)
             put("resultMessage", resultMessage)
-            put("totalSteps", turns.length())
+            put("totalSteps", maxOf(turns.length(), decisionTelemetry.length()))
             put("timingsSummary", timingsSummary)
             put("turns", turns)
+            put("decisionTelemetry", decisionTelemetry)
             put("taskLogs", logsArr)
         }
 

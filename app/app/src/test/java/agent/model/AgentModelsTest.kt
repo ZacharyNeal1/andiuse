@@ -122,9 +122,9 @@ class AgentModelsTest {
 
     @Test
     fun testSelectGear() {
-        // Turn 0: Must use SMART_FLASH
+        // Turn 0: Must use DEEP_REASONING
         assertEquals(
-            AgentGear.SMART_FLASH,
+            AgentGear.DEEP_REASONING,
             selectGear(
                 turnIndex = 0,
                 hasScreenshot = false,
@@ -134,9 +134,9 @@ class AgentModelsTest {
             )
         )
 
-        // Turn 1, clean screen: Fast lite
+        // Turn 1, clean screen: FAST (thinking off by default)
         assertEquals(
-            AgentGear.FAST_LITE,
+            AgentGear.FAST,
             selectGear(
                 turnIndex = 1,
                 hasScreenshot = false,
@@ -146,9 +146,9 @@ class AgentModelsTest {
             )
         )
 
-        // Turn 1, screenshot attached: SMART_FLASH
+        // Turn 1, screenshot attached: DEEP_REASONING
         assertEquals(
-            AgentGear.SMART_FLASH,
+            AgentGear.DEEP_REASONING,
             selectGear(
                 turnIndex = 1,
                 hasScreenshot = true,
@@ -158,9 +158,9 @@ class AgentModelsTest {
             )
         )
 
-        // Turn 1, low readability: SMART_FLASH
+        // Turn 1, low readability: DEEP_REASONING
         assertEquals(
-            AgentGear.SMART_FLASH,
+            AgentGear.DEEP_REASONING,
             selectGear(
                 turnIndex = 1,
                 hasScreenshot = false,
@@ -170,9 +170,9 @@ class AgentModelsTest {
             )
         )
 
-        // Turn 1, last action failed: SMART_FLASH
+        // Turn 1, last action failed: DEEP_REASONING
         assertEquals(
-            AgentGear.SMART_FLASH,
+            AgentGear.DEEP_REASONING,
             selectGear(
                 turnIndex = 1,
                 hasScreenshot = false,
@@ -182,9 +182,9 @@ class AgentModelsTest {
             )
         )
 
-        // Turn 1, final verification candidate: SMART_FLASH
+        // Turn 1, final verification candidate: DEEP_REASONING
         assertEquals(
-            AgentGear.SMART_FLASH,
+            AgentGear.DEEP_REASONING,
             selectGear(
                 turnIndex = 1,
                 hasScreenshot = false,

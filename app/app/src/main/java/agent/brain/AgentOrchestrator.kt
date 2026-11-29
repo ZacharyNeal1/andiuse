@@ -5,7 +5,6 @@ import android.content.Intent
 import android.graphics.Rect
 import android.os.Build
 import android.os.SystemClock
-import android.util.Base64
 import agent.action.ActionExecutor
 import agent.model.*
 import agent.perception.ScreenParser
@@ -17,12 +16,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
-import java.io.ByteArrayOutputStream
-import java.io.InputStream
-import java.net.HttpURLConnection
-import java.net.URL
 import kotlin.coroutines.coroutineContext
 
 interface LlmClient {
@@ -35,140 +28,41 @@ interface LlmClient {
         checkpoints: List<StateCheckpoint> = emptyList(),
         scratchpad: String = "",
         perceptionTree: String = "",
-        gear: AgentGear = AgentGear.SMART_FLASH,
+        gear: AgentGear = AgentGear.FAST,
         actionHistory: List<String> = emptyList()
     ): AgentDecision
+
+    suspend fun decideStreaming(
+        systemInstruction: String,
+        userPrompt: String,
+        annotatedScreenshotWebP: ByteArray?,
+        taskId: String = "",
+        step: Int = 1,
+        checkpoints: List<StateCheckpoint> = emptyList(),
+        scratchpad: String = "",
+        perceptionTree: String = "",
+        gear: AgentGear = AgentGear.FAST,
+        actionHistory: List<String> = emptyList(),
+        onModelOutput: (String) -> Unit
+    ): AgentDecision = decide(
+        systemInstruction = systemInstruction,
+        userPrompt = userPrompt,
+        annotatedScreenshotWebP = annotatedScreenshotWebP,
+        taskId = taskId,
+        step = step,
+        checkpoints = checkpoints,
+        scratchpad = scratchpad,
+        perceptionTree = perceptionTree,
+        gear = gear,
+        actionHistory = actionHistory
+    )
 }
 
 fun createDefaultLlmClient(
     context: Context,
     intentEnricher: IntentEnricher = IntentEnricherModule.current
 ): LlmClient {
-    if (com.nealware.andiuse.BuildConfig.DEBUG) {
-        val prefs = context.getSharedPreferences("agent_prefs", Context.MODE_PRIVATE)
-        val localKey = prefs?.getString("gemini_api_key", null)
-            ?: System.getProperty("gemini.api.key")
-            ?: System.getenv("GEMINI_API_KEY")
-        if (!localKey.isNullOrBlank()) {
-            return GeminiLlmClient(context, explicitApiKey = localKey)
-        }
-    }
-    return LocalGemmaLlmClient(context, intentEnricher = intentEnricher)
-}
-
-class GeminiLlmClient(
-    private val context: Context,
-    private val explicitApiKey: String? = null
-) : LlmClient {
-
-    private fun resolveApiKey(): String? {
-        if (!explicitApiKey.isNullOrBlank()) return explicitApiKey
-        val prefs = context.getSharedPreferences("agent_prefs", Context.MODE_PRIVATE)
-        val key = prefs.getString("gemini_api_key", null)
-        if (!key.isNullOrBlank()) return key
-        return System.getProperty("gemini.api.key") ?: System.getenv("GEMINI_API_KEY")
-    }
-
-    override suspend fun decide(
-        systemInstruction: String,
-        userPrompt: String,
-        annotatedScreenshotWebP: ByteArray?,
-        taskId: String,
-        step: Int,
-        checkpoints: List<StateCheckpoint>,
-        scratchpad: String,
-        perceptionTree: String,
-        gear: AgentGear,
-        actionHistory: List<String>
-    ): AgentDecision = withContext(Dispatchers.IO) {
-        val apiKey = resolveApiKey()
-            ?: throw IllegalStateException("Gemini API key not configured. Set 'gemini_api_key' in SharedPreferences or GEMINI_API_KEY environment variable.")
-
-        val modelName = gear.modelId
-        val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent?key=$apiKey"
-        val url = URL(endpoint)
-        val conn = url.openConnection() as HttpURLConnection
-        conn.requestMethod = "POST"
-        conn.setRequestProperty("Content-Type", "application/json")
-        conn.connectTimeout = 15_000
-        conn.readTimeout = 30_000
-        conn.doOutput = true
-
-        val partsArray = JSONArray()
-        partsArray.put(JSONObject().put("text", userPrompt))
-
-        if (annotatedScreenshotWebP != null && annotatedScreenshotWebP.isNotEmpty()) {
-            val base64Img = Base64.encodeToString(annotatedScreenshotWebP, Base64.NO_WRAP)
-            val inlineData = JSONObject().apply {
-                put("mime_type", "image/webp")
-                put("data", base64Img)
-            }
-            partsArray.put(JSONObject().put("inline_data", inlineData))
-        }
-
-        val requestBody = JSONObject().apply {
-            put("system_instruction", JSONObject().apply {
-                put("parts", JSONArray().put(JSONObject().put("text", systemInstruction)))
-            })
-            put("contents", JSONArray().put(JSONObject().apply {
-                put("role", "user")
-                put("parts", partsArray)
-            }))
-            put("generationConfig", JSONObject().apply {
-                put("responseMimeType", "application/json")
-                put("temperature", 0.0)
-                put("thinkingConfig", JSONObject().apply {
-                    put("thinkingLevel", if (gear.thinkingBudget == 0) "MINIMAL" else "LOW")
-                })
-            })
-        }
-
-        val requestBytes = requestBody.toString().toByteArray(Charsets.UTF_8)
-        val callStart = SystemClock.elapsedRealtime()
-        com.nealware.andiuse.AndiuseLog.i("GEMINI", "Sending request to Gemini ($modelName) for step $step (bytes=${requestBytes.size})")
-        conn.setFixedLengthStreamingMode(requestBytes.size)
-        conn.outputStream.use { it.write(requestBytes) }
-
-        val status = conn.responseCode
-        val stream: InputStream = if (status in 200..299) conn.inputStream else conn.errorStream
-            ?: throw IllegalStateException("Gemini API returned error code $status with no response body")
-
-        val responseString = stream.use { input ->
-            val out = ByteArrayOutputStream()
-            val buf = ByteArray(4096)
-            while (true) {
-                val n = input.read(buf)
-                if (n < 0) break
-                out.write(buf, 0, n)
-            }
-            out.toString(Charsets.UTF_8.name())
-        }
-
-        val roundtripMs = SystemClock.elapsedRealtime() - callStart
-        if (status !in 200..299) {
-            com.nealware.andiuse.AndiuseLog.e("GEMINI", "Gemini API error ($status) in ${roundtripMs}ms: $responseString")
-            throw IllegalStateException("Gemini API error ($status): $responseString")
-        }
-
-        com.nealware.andiuse.AndiuseLog.i("GEMINI", "Gemini response ($status) received in ${roundtripMs}ms")
-
-        val responseJson = JSONObject(responseString)
-        val candidates = responseJson.optJSONArray("candidates")
-        if (candidates == null || candidates.length() == 0) {
-            throw IllegalStateException("Gemini returned empty candidates")
-        }
-
-        val candidate = candidates.getJSONObject(0)
-        val content = candidate.optJSONObject("content")
-        val parts = content?.optJSONArray("parts")
-        val text = parts?.optJSONObject(0)?.optString("text")
-
-        if (text.isNullOrBlank()) {
-            throw IllegalStateException("Gemini candidate had empty text response")
-        }
-
-        AgentDecision.fromJson(text)
-    }
+    return LocalAgentLlmClient(context, intentEnricher = intentEnricher)
 }
 
 class AgentOrchestrator(
@@ -234,7 +128,8 @@ CORE OPERATING LAWS:
         userPrompt: String,
         onLog: (category: String, message: String, elapsedMs: Long) -> Unit,
         onStatusUpdate: (status: String) -> Unit,
-        onFinished: (result: String, success: Boolean) -> Unit
+        onFinished: (result: String, success: Boolean) -> Unit,
+        onModelOutput: (rawOutput: String) -> Unit = {}
     ) {
         val startTime = SystemClock.elapsedRealtime()
         fun elapsed() = SystemClock.elapsedRealtime() - startTime
@@ -375,7 +270,6 @@ CORE OPERATING LAWS:
                 )
 
                 // 6. Gear Selection & LLM Call
-                val isLocalModel = llmClient is LocalGemmaLlmClient
                 val gear = selectGear(
                     turnIndex = stepCount - 1,
                     hasScreenshot = snapshot.annotatedScreenshotWebP != null && snapshot.annotatedScreenshotWebP.isNotEmpty(),
@@ -384,21 +278,15 @@ CORE OPERATING LAWS:
                     isFinalVerificationCandidate = isFinalVerificationCandidate(userPrompt, checkpoints, snapshot)
                 )
 
-                if (isLocalModel) {
-                    val modelName = LocalGemmaLlmClient.getActiveModelDisplayName(context)
-                    onLog("gear", "Selected Local $modelName (On-Device)", elapsed())
-                    onStatusUpdate("Thinking ($modelName)...")
-                    onLog("llm", "Requesting decision from local $modelName...", elapsed())
-                } else {
-                    onLog("gear", "Selected ${gear.name} (${gear.modelId}, thinkingBudget=${gear.thinkingBudget})", elapsed())
-                    onStatusUpdate("Thinking (${gear.modelId})...")
-                    onLog("llm", "Requesting decision from LLM (${gear.modelId})...", elapsed())
-                }
+                val modelName = LocalAgentLlmClient.getActiveModelDisplayName(context)
+                onLog("gear", "Selected Local $modelName (mode=${gear.label}, thinking=${gear.enableThinking})", elapsed())
+                onStatusUpdate("Thinking ($modelName)...")
+                onLog("llm", "Requesting decision from local $modelName...", elapsed())
 
                 val effectiveUserPrompt = userTurnPrompt
                 val tLlm0 = SystemClock.elapsedRealtime()
                 val rawDecision = try {
-                    llmClient.decide(
+                    llmClient.decideStreaming(
                         systemInstruction = SYSTEM_PROMPT,
                         userPrompt = effectiveUserPrompt,
                         annotatedScreenshotWebP = snapshot.annotatedScreenshotWebP,
@@ -408,7 +296,8 @@ CORE OPERATING LAWS:
                         scratchpad = scratchpad,
                         perceptionTree = snapshot.promptRepresentation,
                         gear = gear,
-                        actionHistory = actionHistory.takeLast(5)
+                        actionHistory = actionHistory.takeLast(5),
+                        onModelOutput = onModelOutput
                     )
                 } catch (e: Exception) {
                     val llmFailMs = SystemClock.elapsedRealtime() - tLlm0
@@ -456,7 +345,9 @@ CORE OPERATING LAWS:
                 val currentGoal = checkpoints.firstOrNull { it.status == "IN_PROGRESS" }?.goal
                     ?: checkpoints.firstOrNull { it.status == "PENDING" }?.goal
                     ?: decision.statusReason.ifBlank { "Executing step $stepCount" }
-                onStatusUpdate(currentGoal)
+                if (!com.nealware.andiuse.TaskOverlay.SHOW_MODEL_THINKING) {
+                    onStatusUpdate(currentGoal)
+                }
                 onLog("plan", "Status: ${decision.taskStatus}. Reason: ${decision.statusReason}", elapsed())
                 if (scratchpad.isNotBlank()) {
                     onLog("scratchpad", scratchpad, elapsed())

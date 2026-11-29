@@ -1,5 +1,11 @@
 package com.nealware.andiuse
 
+import agent.brain.LfmModelSpec
+import agent.brain.ModelCatalog
+import agent.brain.ModelManager
+import agent.decision.ConfirmationOutcome
+import agent.decision.DecisionModelManager
+import agent.decision.DecisionModelSpec
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
@@ -43,6 +49,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -54,6 +61,8 @@ private val AdbPanel = Color(0xFF1C1C1E)
 private val AdbMuted = Color(0xFF939395)
 private val AdbPrimary = Color(0xFFF1F1F1)
 private val AdbSuccess = Color(0xFF7CD9A0)
+
+private enum class BottomSheetTab { SETUP, MODELS }
 
 class AdbMainActivity : ComponentActivity() {
     private val runtime get() = (application as AdbApplication).runtime
@@ -147,12 +156,12 @@ class AdbMainActivity : ComponentActivity() {
     private fun Screen() {
         val state by runtime.state.collectAsState()
         var prompt by rememberSaveable { mutableStateOf("") }
-        val ready = state.consent && state.accessibilityReady && state.overlayReady
-        var showSetup by rememberSaveable { mutableStateOf(!ready) }
+        val ready = state.consent && state.accessibilityReady && state.overlayReady && state.modelReady
+        var activeSheet by rememberSaveable { mutableStateOf(if (!ready) BottomSheetTab.SETUP else null) }
         val keyboard = LocalSoftwareKeyboardController.current
 
         LaunchedEffect(ready, state.active) {
-            if (ready && !state.active) showSetup = false
+            if (ready && !state.active) activeSheet = null
         }
 
         Home(
@@ -161,7 +170,7 @@ class AdbMainActivity : ComponentActivity() {
             onPrompt = { prompt = it.take(4000) },
             ready = ready,
             onSend = {
-                if (!ready) showSetup = true
+                if (!ready) activeSheet = BottomSheetTab.SETUP
                 else {
                     keyboard?.hide()
                     requestNotifications {
@@ -170,17 +179,58 @@ class AdbMainActivity : ComponentActivity() {
                     }
                 }
             },
-            onSetup = { showSetup = true }
+            onSetup = { activeSheet = BottomSheetTab.SETUP },
+            onModels = { activeSheet = BottomSheetTab.MODELS }
         )
 
-        if (showSetup && !state.active) {
+        activeSheet?.takeIf { !state.active }?.let { sheet ->
             ModalBottomSheet(
-                onDismissRequest = { showSetup = false },
+                onDismissRequest = { activeSheet = null },
                 containerColor = AdbBackground,
                 sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
             ) {
-                SetupPanel(state = state, ready = ready, onDone = { showSetup = false })
+                when (sheet) {
+                    BottomSheetTab.SETUP -> SetupPanel(
+                        state = state,
+                        ready = ready,
+                        onOpenModels = { activeSheet = BottomSheetTab.MODELS },
+                        onDone = { activeSheet = null }
+                    )
+                    BottomSheetTab.MODELS -> ModelsPanel(
+                        state = state,
+                        ready = ready,
+                        onDone = { activeSheet = null }
+                    )
+                }
             }
+        }
+
+        state.pendingSafetyConfirmation?.let { req ->
+            AlertDialog(
+                onDismissRequest = { runtime.resolveSafetyConfirmation(ConfirmationOutcome.CANCEL) },
+                title = { Text("Confirm Sensitive Action") },
+                text = {
+                    Text(
+                        "${req.actionDescription}\nRisk confidence: ${(req.riskProbability * 100).toInt()}%. Proceed?",
+                        color = AdbMuted
+                    )
+                },
+                confirmButton = {
+                    Button(onClick = { runtime.resolveSafetyConfirmation(ConfirmationOutcome.CONFIRM) }) {
+                        Text("Confirm")
+                    }
+                },
+                dismissButton = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = { runtime.resolveSafetyConfirmation(ConfirmationOutcome.EDIT) }) {
+                            Text("Edit")
+                        }
+                        TextButton(onClick = { runtime.resolveSafetyConfirmation(ConfirmationOutcome.CANCEL) }) {
+                            Text("Cancel")
+                        }
+                    }
+                }
+            )
         }
     }
 
@@ -191,7 +241,8 @@ class AdbMainActivity : ComponentActivity() {
         onPrompt: (String) -> Unit,
         ready: Boolean,
         onSend: () -> Unit,
-        onSetup: () -> Unit
+        onSetup: () -> Unit,
+        onModels: () -> Unit
     ) {
         val context = LocalContext.current
         BoxWithConstraints(
@@ -250,11 +301,29 @@ class AdbMainActivity : ComponentActivity() {
                             }
                         )
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            val activeModel = agent.brain.LocalGemmaLlmClient.getActiveModelDisplayName(context)
-                            Text("100% Local Agent · $activeModel", fontSize = 13.sp, color = AdbPrimary, fontWeight = FontWeight.Medium)
-                            Spacer(Modifier.width(12.dp))
-                            Text("v${BuildConfig.VERSION_NAME.substringBefore('-')}", fontSize = 12.sp, color = AdbMuted)
-                            Spacer(Modifier.weight(1f))
+                            val activeModel = if (state.twoTierEnabled && state.selectedDecisionModel.id in state.downloadedDecisionModels) {
+                                "${state.selectedDecisionModel.displayName} + ${state.selectedModel.displayName}"
+                            } else {
+                                state.selectedModel.displayName
+                            }
+                            Text(
+                                text = activeModel,
+                                fontSize = 13.sp,
+                                color = AdbPrimary,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "v${BuildConfig.VERSION_NAME.substringBefore('-')}",
+                                fontSize = 12.sp,
+                                color = AdbMuted,
+                                softWrap = false,
+                                maxLines = 1
+                            )
+                            Spacer(Modifier.width(10.dp))
                             FilledIconButton(
                                 onClick = if (state.active) ({ runtime.stop() }) else onSend,
                                 enabled = state.active || (prompt.isNotBlank() && !state.busy),
@@ -298,17 +367,21 @@ class AdbMainActivity : ComponentActivity() {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            val activeModel = agent.brain.LocalGemmaLlmClient.getActiveModelDisplayName(context)
+                            val activeModel = if (state.twoTierEnabled && state.selectedDecisionModel.id in state.downloadedDecisionModels) {
+                                "${state.selectedDecisionModel.displayName} + ${state.selectedModel.displayName}"
+                            } else {
+                                state.selectedModel.displayName
+                            }
                             Text(
-                                if (state.modelReady) "100% Local Agent: $activeModel Ready (Offline)"
-                                else "100% Local Agent: Model Missing",
+                                if (state.modelReady) "Offline Assistive Agent: $activeModel Ready"
+                                else "Offline Assistive Agent: Download Models",
                                 color = if (state.modelReady) AdbSuccess else Color(0xFFFFB74D),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium
                             )
                             Text(
-                                if (state.modelReady) "Runs on-device without cloud or accounts"
-                                else "Place .task model file in assets or storage",
+                                if (state.modelReady) "Free disability assistance · 100% offline"
+                                else "Downloads selected decision model & LLM",
                                 color = AdbMuted,
                                 fontSize = 11.sp
                             )
@@ -352,23 +425,39 @@ class AdbMainActivity : ComponentActivity() {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 if (ready) {
-                    val activeModel = agent.brain.LocalGemmaLlmClient.getActiveModelDisplayName(context)
+                    val activeModel = if (state.twoTierEnabled && state.selectedDecisionModel.id in state.downloadedDecisionModels) {
+                        "${state.selectedDecisionModel.displayName} + ${state.selectedModel.displayName}"
+                    } else {
+                        state.selectedModel.displayName
+                    }
                     Text(
-                        if (state.modelReady) "100% Local Agent: $activeModel Ready (Offline)"
-                        else "100% Local Agent: Model File Missing",
-                        color = if (state.modelReady) AdbSuccess else Color(0xFFFFB74D),
+                        "100% Offline: $activeModel Ready",
+                        color = AdbSuccess,
                         fontSize = 13.sp,
                         lineHeight = 18.sp,
                         textAlign = TextAlign.Center
                     )
                     Spacer(Modifier.height(6.dp))
                 }
-                TextButton(
-                    onClick = onSetup,
-                    enabled = !state.active,
-                    modifier = Modifier.height(48.dp).widthIn(min = 100.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Setup", color = if (state.active) AdbMuted else AdbPrimary, fontSize = 14.sp)
+                    TextButton(
+                        onClick = onSetup,
+                        enabled = !state.active,
+                        modifier = Modifier.height(48.dp).widthIn(min = 100.dp)
+                    ) {
+                        Text("Setup", color = if (state.active) AdbMuted else AdbPrimary, fontSize = 14.sp)
+                    }
+                    TextButton(
+                        onClick = onModels,
+                        enabled = !state.active,
+                        modifier = Modifier.height(48.dp).widthIn(min = 100.dp)
+                    ) {
+                        Text("Models", color = if (state.active) AdbMuted else AdbPrimary, fontSize = 14.sp)
+                    }
                 }
             }
         }
@@ -441,7 +530,12 @@ class AdbMainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun SetupPanel(state: AdbUiState, ready: Boolean, onDone: () -> Unit) {
+    private fun SetupPanel(
+        state: AdbUiState,
+        ready: Boolean,
+        onOpenModels: () -> Unit,
+        onDone: () -> Unit
+    ) {
         val idle = !state.active && !state.busy
 
         Column(
@@ -455,13 +549,13 @@ class AdbMainActivity : ComponentActivity() {
             Text("Setup", fontSize = 28.sp, fontWeight = FontWeight.Medium)
 
             if (!state.consent) {
-                Text("Autonomous Phone Agent", fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                Text("Free Disability Assistance App", fontSize = 18.sp, fontWeight = FontWeight.Medium)
                 Text(
-                    "Andiuse helps you accomplish tasks across apps by observing screen controls and interacting on your behalf.",
+                    "Andiuse helps users with motor, visual, and cognitive impairments operate their Android device through natural-language requests.",
                     color = AdbMuted, fontSize = 15.sp, lineHeight = 22.sp
                 )
                 Text(
-                    "Prominent Disclosure: When you start a task, Andiuse uses Android's Accessibility Service API to read controls, capture in-memory visual state, and perform actions (taps, swipes, text entry, system navigation). Physical volume buttons act as an instant emergency stop. 100% on-device inference runs locally. No passwords or private credentials are sent or stored.",
+                    "Prominent Accessibility Disclosure: Only when you explicitly start a task, Andiuse uses Android's AccessibilityService API to read on-screen UI controls and perform user-requested actions (taps, swipes, text entry, and system navigation). Physical volume buttons act as an instant emergency stop. All AI inference runs 100% offline on-device after initial model downloads; no screen content, passwords, or personal data ever leave your phone.",
                     color = AdbMuted, fontSize = 13.sp, lineHeight = 20.sp
                 )
                 Button(
@@ -475,14 +569,14 @@ class AdbMainActivity : ComponentActivity() {
                 }
             } else {
                 Text(
-                    "Two simple permissions are required to automate actions on your phone without computer or developer settings.",
+                    "Enable Accessibility & Overlay permissions to operate your device offline.",
                     color = AdbMuted, fontSize = 14.sp, lineHeight = 20.sp
                 )
 
                 // Card 1: Accessibility Service
                 PermissionCard(
                     title = "1. Accessibility Service",
-                    description = "Required to read screen controls, take in-memory screenshots, and perform native gestures (taps and swipes). Hardware volume buttons provide an instant emergency cancel.",
+                    description = "Required to observe screen controls and perform user-requested native gestures (taps, swipes, text entry). Hardware volume buttons provide an instant emergency cancel.",
                     isGranted = state.accessibilityReady,
                     actionLabel = if (state.accessibilityReady) "Accessibility Active" else "Enable Accessibility",
                     onAction = ::openAccessibilitySettings
@@ -497,6 +591,15 @@ class AdbMainActivity : ComponentActivity() {
                     onAction = ::openOverlaySettings
                 )
 
+                if (!state.modelReady) {
+                    OutlinedButton(
+                        onClick = onOpenModels,
+                        modifier = Modifier.fillMaxWidth().height(48.dp)
+                    ) {
+                        Text("Continue to Models")
+                    }
+                }
+
                 if (ready) {
                     Button(onClick = onDone, modifier = Modifier.fillMaxWidth().height(48.dp)) {
                         Text("Done")
@@ -508,6 +611,344 @@ class AdbMainActivity : ComponentActivity() {
                 }
                 TextButton(onClick = onDone) {
                     Text("Back to home")
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun ModelsPanel(state: AdbUiState, ready: Boolean, onDone: () -> Unit) {
+        val context = LocalContext.current
+        val idle = !state.active && !state.busy
+
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp)
+                .padding(top = 8.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text("Models", fontSize = 28.sp, fontWeight = FontWeight.Medium)
+
+            Text(
+                "Download and switch your offline System 2 reasoning model and fast 2-Tier decision model.",
+                color = AdbMuted, fontSize = 14.sp, lineHeight = 20.sp
+            )
+
+            // Card 3: Offline System 2 LLM
+            ModelSelectionCard(state = state, idle = idle, context = context)
+
+            // Card 4: Fast 2-Tier Decision Models (d1-2B & Ivonnet-0.8B)
+            DecisionModelSelectionCard(state = state, idle = idle, context = context)
+
+            if (ready) {
+                Button(onClick = onDone, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                    Text("Done")
+                }
+            }
+
+            TextButton(onClick = onDone) {
+                Text("Back to home")
+            }
+        }
+    }
+
+    @Composable
+    private fun DecisionModelSelectionCard(
+        state: AdbUiState,
+        idle: Boolean,
+        context: android.content.Context
+    ) {
+        val selected = state.selectedDecisionModel
+        val selectedReady = selected.id in state.downloadedDecisionModels ||
+            DecisionModelManager.isModelReady(context, selected)
+
+        Surface(
+            color = Color(0xFF1B1B1D),
+            shape = RoundedCornerShape(20.dp),
+            border = BorderStroke(1.dp, if (selectedReady && state.twoTierEnabled) Color(0xFF355E3B) else Color(0xFF303032)),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "4. 2-Tier Decision Engine",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Switch(
+                        checked = state.twoTierEnabled,
+                        onCheckedChange = { if (idle) runtime.setTwoTierEnabled(it) },
+                        enabled = idle
+                    )
+                }
+
+                Text(
+                    "Fast offline Tier-1/Tier-2 action selector (no screenshots by default; defers text input & complex reasoning to System 2).",
+                    color = AdbMuted,
+                    fontSize = 12.sp,
+                    lineHeight = 17.sp
+                )
+
+                Column {
+                    Text(
+                        "Confidence threshold: ${"%.2f".format(state.decisionConfidenceThreshold)}",
+                        color = AdbPrimary,
+                        fontSize = 12.sp
+                    )
+                    Slider(
+                        value = state.decisionConfidenceThreshold,
+                        onValueChange = { if (idle) runtime.setDecisionConfidenceThreshold(it) },
+                        valueRange = 0.50f..0.95f,
+                        enabled = idle
+                    )
+                }
+
+                for (spec in DecisionModelSpec.entries) {
+                    val isSelected = spec == selected
+                    val isReady = spec.id in state.downloadedDecisionModels ||
+                        DecisionModelManager.isModelReady(context, spec)
+
+                    Surface(
+                        onClick = { if (idle) runtime.selectDecisionModel(spec) },
+                        enabled = idle,
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (isSelected) Color(0xFF252529) else Color(0xFF151517),
+                        border = BorderStroke(1.dp, if (isSelected) AdbPrimary else Color(0xFF2C2C2E)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(
+                                    selected = isSelected,
+                                    onClick = { if (idle) runtime.selectDecisionModel(spec) },
+                                    enabled = idle
+                                )
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        buildString {
+                                            append(spec.displayName)
+                                            if (isReady) append(" · Ready")
+                                        },
+                                        color = AdbPrimary,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                    Text(
+                                        "${spec.quantizationLabel} · ~${spec.weightsSizeMb + spec.readoutSizeMb} MB · ${spec.repoId}",
+                                        color = AdbMuted,
+                                        fontSize = 11.sp
+                                    )
+                                }
+                                if (isReady) {
+                                    TextButton(
+                                        onClick = { runtime.deleteDecisionModel(spec) },
+                                        enabled = idle && !state.downloadProgress.isDownloading,
+                                        colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFFF8A65))
+                                    ) {
+                                        Text("Remove", fontSize = 12.sp)
+                                    }
+                                } else {
+                                    OutlinedButton(
+                                        onClick = { runtime.downloadDecisionModel(spec) },
+                                        enabled = idle && !state.downloadProgress.isDownloading,
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                                    ) {
+                                        Text("Download", fontSize = 12.sp)
+                                    }
+                                }
+                            }
+                            Text(
+                                spec.description,
+                                color = AdbMuted,
+                                fontSize = 11.sp,
+                                lineHeight = 15.sp,
+                                modifier = Modifier.padding(start = 12.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun ModelSelectionCard(
+        state: AdbUiState,
+        idle: Boolean,
+        context: android.content.Context
+    ) {
+        val selected = state.selectedModel
+        val lfmDone = selected.id in state.downloadedModels || ModelManager.isLfmDownloaded(context, selected)
+        val selectedDownloaded = lfmDone
+
+        Surface(
+            color = Color(0xFF1B1B1D),
+            shape = RoundedCornerShape(20.dp),
+            border = BorderStroke(1.dp, if (selectedDownloaded) Color(0xFF355E3B) else Color(0xFF303032)),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("3. Offline AI Models", fontSize = 16.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                    if (selectedDownloaded) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = Color(0xFF1B3B2B),
+                            modifier = Modifier.padding(start = 8.dp)
+                        ) {
+                            Text(
+                                "✓ Ready",
+                                color = AdbSuccess,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
+
+                Text(
+                    "System 2 LLM (used for text entry, complex planning, and fallback). Choose one reasoning model below:",
+                    color = AdbMuted,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp
+                )
+
+                state.deviceCapabilities?.let { caps ->
+                    Text(
+                        "Device: ${caps.totalRamMb} MB RAM · ${caps.cpuCores} CPU cores · ${caps.availableStorageMb} MB free storage",
+                        color = AdbMuted,
+                        fontSize = 11.sp
+                    )
+                }
+                if (state.recommendationReason.isNotBlank()) {
+                    Text(
+                        "Recommended (${state.recommendedModel.displayName}): ${state.recommendationReason}",
+                        color = if (state.verifiedByBenchmark) AdbSuccess else Color(0xFFFFD54F),
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp
+                    )
+                }
+
+                for (spec in LfmModelSpec.entries) {
+                    val isSelected = spec == selected
+                    val isRecommended = spec == state.recommendedModel
+                    val isLfmDownloaded = spec.id in state.downloadedModels || ModelManager.isLfmDownloaded(context, spec)
+                    val isDownloaded = isLfmDownloaded
+                    val bench = state.benchmarkResults[spec]
+
+                    Surface(
+                        onClick = { if (idle) runtime.selectModel(spec) },
+                        enabled = idle,
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (isSelected) Color(0xFF252529) else Color(0xFF151517),
+                        border = BorderStroke(1.dp, if (isSelected) AdbPrimary else Color(0xFF2C2C2E)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(
+                                    selected = isSelected,
+                                    onClick = { if (idle) runtime.selectModel(spec) },
+                                    enabled = idle
+                                )
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        buildString {
+                                            append(spec.displayName)
+                                            if (isRecommended) append(" · Recommended")
+                                            if (isDownloaded) append(" · Downloaded")
+                                        },
+                                        color = AdbPrimary,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                    Text(
+                                        "${spec.quantizationLabel} · ${spec.sizeMb} MB · ~${spec.estimatedRamMb} MB RAM · ${spec.speedLabel}",
+                                        color = AdbMuted,
+                                        fontSize = 11.sp
+                                    )
+                                }
+                                if (isDownloaded) {
+                                    TextButton(
+                                        onClick = { runtime.deleteModel(spec) },
+                                        enabled = idle && !state.downloadProgress.isDownloading && !state.benchmarkRunning,
+                                        colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFFF8A65))
+                                    ) {
+                                        Text("Remove", fontSize = 12.sp)
+                                    }
+                                } else {
+                                    OutlinedButton(
+                                        onClick = { runtime.downloadModels(spec) },
+                                        enabled = idle && !state.downloadProgress.isDownloading,
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                                    ) {
+                                        Text("Download", fontSize = 12.sp)
+                                    }
+                                }
+                            }
+                            Text(
+                                "${spec.intelligenceLabel}. ${spec.tradeOffSummary}",
+                                color = AdbMuted,
+                                fontSize = 11.sp,
+                                lineHeight = 15.sp,
+                                modifier = Modifier.padding(start = 12.dp)
+                            )
+                            if (bench != null) {
+                                Text(
+                                    if (bench.success) {
+                                        "Local benchmark: ${"%.1f".format(bench.lfmTokensPerSec)} tok/s · load ${bench.lfmLoadTimeMs}ms"
+                                    } else {
+                                        "Local benchmark failed: ${bench.errorMessage ?: "error"}"
+                                    },
+                                    color = if (bench.success) AdbSuccess else Color(0xFFFF8A65),
+                                    fontSize = 11.sp,
+                                    modifier = Modifier.padding(start = 12.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (state.downloadProgress.isDownloading) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            "${state.downloadProgress.currentLabel} (${(state.downloadProgress.overallProgress * 100).toInt()}%)",
+                            color = AdbPrimary,
+                            fontSize = 12.sp
+                        )
+                        LinearProgressIndicator(
+                            progress = { state.downloadProgress.overallProgress },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                } else if (state.downloadProgress.errorMessage != null) {
+                    Text(
+                        "Download error: ${state.downloadProgress.errorMessage}",
+                        color = Color(0xFFFF8A65),
+                        fontSize = 12.sp
+                    )
+                }
+
+                if (!selectedDownloaded) {
+                    Button(
+                        onClick = { runtime.downloadModels(selected) },
+                        enabled = idle && !state.downloadProgress.isDownloading,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
+                    ) {
+                        Text("Download ${selected.displayName} (~${selected.sizeMb} MB)")
+                    }
+                } else {
+                    OutlinedButton(
+                        onClick = { runtime.runLocalBenchmark(selected) },
+                        enabled = idle && !state.benchmarkRunning,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
+                    ) {
+                        Text(if (state.benchmarkRunning) "Running Local Benchmark..." else "Verify with Local Benchmark")
+                    }
                 }
             }
         }
